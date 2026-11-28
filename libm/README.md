@@ -17,7 +17,7 @@ experiment, see [`docs/context.md`](../docs/context.md)):
 
 Plus workhorses needed transitively or commonly:
 - `atan`, `ceil`, `copysign`, `exp`, `fabs`, `floor`, `fmod`, `frexp`, `ldexp`, `log`,
-  `scalbn`, `sqrt`, `tan`, `trunc`
+  `nextafter`, `scalbn`, `sqrt`, `tan`, `trunc`
 
 All double-precision. Single-precision (`*f`) variants are added on
 demand.
@@ -61,14 +61,14 @@ All math sources vendored from
 [WebAssembly/wasi-libc](https://github.com/WebAssembly/wasi-libc), tree
 `libc-top-half/musl/`, at commit
 [`4ec32c50`](https://github.com/WebAssembly/wasi-libc/tree/4ec32c50873163d0d8f863393bc0a1d3a4475c24/libc-top-half/musl)
-(all 44 `.c` files are byte-identical to it; re-checked 2026-11-16 when
-`fmod.c` and `frexp.c` were added). wasi-libc's musl tree is musl-with-wasm-tweaks
+(all 45 `.c` files are byte-identical to it; re-checked 2026-11-28 when
+`nextafter.c` was added). wasi-libc's musl tree is musl-with-wasm-tweaks
 already applied — most importantly, alternate-rounding paths gated out
-of `__rem_pio2.c`. Of our 44 closure `.c` files, only `__rem_pio2.c`
+of `__rem_pio2.c`. Of our 45 closure `.c` files, only `__rem_pio2.c`
 diverges from upstream musl; the other 43 are byte-identical.
 
 Vendored layout:
-- `src/musl/` — 44 `.c` files + 5 `*_data.h` data tables
+- `src/musl/` — 45 `.c` files + 5 `*_data.h` data tables
 - `src/internal/libm.h`, `src/internal/atomic.h` — from
   `musl/src/internal/`
 - `src/internal/atomic_arch.h`, `src/internal/fp_arch.h` — from

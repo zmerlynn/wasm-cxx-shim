@@ -161,11 +161,12 @@ WCS_TEST(LibM, ldexp_scalbn) {
     WCS_CHECK_NEAR(scalbn(3.0,  4), 48.0, EPS);
 }
 
-// fmod and frexp go through volatile function pointers: with constant
+// fmod, frexp and nextafter go through volatile function pointers: with constant
 // arguments clang otherwise folds the calls away, and the test would pass
 // without ever linking the archive's implementation.
 static double (*volatile fmod_fn)(double, double) = fmod;
 static double (*volatile frexp_fn)(double, int*) = frexp;
+static double (*volatile nextafter_fn)(double, double) = nextafter;
 
 WCS_TEST(LibM, fmod) {
     WCS_CHECK_NEAR(fmod_fn(7.5, 2.0), 1.5, EPS);
@@ -193,6 +194,22 @@ WCS_TEST(LibM, frexp) {
     WCS_CHECK_EQ(e, -1073);
     WCS_CHECK(isinf(frexp_fn(INFINITY, &e)));
     WCS_CHECK(isnan(frexp_fn(NAN, &e)));
+}
+
+WCS_TEST(LibM, nextafter) {
+    WCS_CHECK_EQ(nextafter_fn(1.0, 2.0), 1.0 + 2.220446049250313e-16);
+    WCS_CHECK_EQ(nextafter_fn(1.0, 0.0), 1.0 - 1.1102230246251565e-16);
+    WCS_CHECK_EQ(nextafter_fn(2.0, 2.0), 2.0);
+    // Zero steps to the smallest subnormal toward y.
+    WCS_CHECK_EQ(nextafter_fn(0.0, 1.0), 4.9406564584124654e-324);
+    WCS_CHECK_EQ(nextafter_fn(0.0, -1.0), -4.9406564584124654e-324);
+    // Equal zeros return y, so the sign comes from y.
+    double negzero = nextafter_fn(0.0, -0.0);
+    WCS_CHECK(negzero == 0.0 && signbit(negzero));
+    WCS_CHECK(isinf(nextafter_fn(1.7976931348623157e308, INFINITY)));
+    WCS_CHECK_EQ(nextafter_fn(INFINITY, 0.0), 1.7976931348623157e308);
+    WCS_CHECK(isnan(nextafter_fn(NAN, 1.0)));
+    WCS_CHECK(isnan(nextafter_fn(1.0, NAN)));
 }
 
 WCS_TEST(LibM, ilogb) {

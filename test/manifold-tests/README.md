@@ -6,11 +6,16 @@ the shim. Validates end-to-end correctness of the full stack
 real consumer's tests, not just a probe.
 
 Currently runs six test files from upstream manifold at the default pin
-(manifold master `74493803`) — **225/225 tests pass**. One of them,
-`CrossSection.ConcurrentConstAccessorsAreRaceFree`, cannot do what its
-name says here: the `<thread>` stand-in (see below) runs each "thread"
-to completion in turn, so it exercises the code serially and cannot
-catch a race.
+(manifold master `2cac6b03`) — **274/274 tests pass**. Three of them
+cannot do what their names say here:
+
+- `CrossSection.ConcurrentConstAccessorsAreRaceFree` and
+  `CrossSection.ConcurrentInformationAndMaterialization`: the
+  `<thread>` stand-in (see below) runs each "thread" to completion in
+  turn, so they exercise the code serially and cannot catch a race.
+- `CBIND.meshgl_options_short_size_aborts`: its `EXPECT_DEATH` checks
+  are no-ops in the gtest adapter (wasm has no child process to die),
+  so it passes without testing anything.
 
 | File | Surface |
 |---|---|
@@ -89,7 +94,8 @@ Things that may need extending when you do:
   the new test file uses macros the adapter doesn't translate yet
   (test fixtures, parameterized tests, custom matchers), extend the
   adapter or rewrite the test. Things explicitly NOT supported today:
-  `TEST_F`, `TEST_P`, `EXPECT_THAT`, `EXPECT_DEATH`, GMock.
+  `TEST_F`, `TEST_P`, `EXPECT_THAT`, GMock. `EXPECT_DEATH` compiles but
+  checks nothing.
 - **The libcxx-extras object** at `test/manifold-link/libcxx-extras.cpp`
   — new tests may exercise `<memory>` / `<new>` paths that need
   additional libc++ source-file symbols.
@@ -108,7 +114,8 @@ Things that may need extending when you do:
 `include/` here is on the include path for these tests only, ahead of
 libc++:
 
-- `thread` — a `std::thread` that runs its function in the constructor.
+- `thread` — a `std::thread` that runs its function in `join()` (or
+  `detach()`, or its destructor), plus a no-op `std::this_thread::yield()`.
   `cross_section_test.cpp` starts threads in a test gated only on
   `#ifndef __EMSCRIPTEN__`, and with `_LIBCPP_HAS_THREADS=0` libc++
   declares no `std::thread`.
@@ -144,7 +151,7 @@ node tools/wasm-test-harness/run.mjs \
     build/wasm32/test/manifold-tests/manifold-tests.wasm
 ```
 
-Expected output ends with: `wasm-test-harness: 225 passed, 0 failed, 225 total`.
+Expected output ends with: `wasm-test-harness: 274 passed, 0 failed, 274 total`.
 
 ## Why this exists
 

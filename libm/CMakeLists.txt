@@ -1,11 +1,11 @@
 # libm — math library subset for wasm32-unknown-unknown.
 #
-# Independently buildable. 44 .c files vendored from musl via wasi-libc,
+# Independently buildable. 45 .c files vendored from musl via wasi-libc,
 # plus internal helper headers and a public <math.h> chain.
 #
 # See README.md for symbol list, source provenance, and swap instructions.
 
-# 44 .c files — the 15 named functions (acos asin atan2 cos sin pow fma
+# 45 .c files — the 15 named functions (acos asin atan2 cos sin pow fma
 # fmax fmin hypot ilogb log10 log2 remquo round) + workhorses + helpers.
 # Glob-free for reproducibility: a stray file in src/musl/ won't silently
 # get pulled in.
@@ -46,6 +46,7 @@ set(WASM_CXX_SHIM_LIBM_SOURCES
     src/musl/log10.c
     src/musl/log2.c
     src/musl/log2_data.c
+    src/musl/nextafter.c
     src/musl/pow.c
     src/musl/pow_data.c
     src/musl/remquo.c
