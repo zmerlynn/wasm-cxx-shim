@@ -166,17 +166,17 @@ if(WASM_OBJDUMP_EXECUTABLE)
     )
 endif()
 
-# Size budget. Current: ~1.37 MB (boolean + boolean_complex +
-# cross_section + manifoldc + sdf + smooth, at the 74493803 master pin;
-# was ~1.16 MB at v3.5.2, the growth is upstream's added tests).
-# Budget 1.4 MB, so only ~7% headroom now: another test file of similar
-# shape will need this raised, with a why-line. Bigger jumps (e.g.,
+# Size budget. Current: ~1.53 MB (boolean + boolean_complex +
+# cross_section + manifoldc + sdf + smooth, at the 2cac6b03 master pin;
+# was ~1.37 MB at 74493803 and ~1.16 MB at v3.5.2, the growth is
+# upstream's added tests). Budget 1.7 MB, ~11% headroom: another test
+# file of similar shape will need this raised, with a why-line. Bigger jumps (e.g.,
 # adding manifold_test.cpp once <set>/<thread> deps are sorted)
 # bump this with a why-line.
 add_test(NAME manifold_tests_size_budget
     COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-size.sh
         ${_tests_wasm}
-        1468006
+        1782579
 )
 
 # Test runner: `node tools/wasm-test-harness/run.mjs <wasm>`.

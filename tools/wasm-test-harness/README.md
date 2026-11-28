@@ -44,6 +44,12 @@ For consumer tests using GoogleTest, the adapter at
 - `EXPECT_TRUE`/`FALSE`, `EXPECT_EQ`/`NE`/`LT`/`LE`/`GT`/`GE`
 - `ASSERT_TRUE`/`FALSE`, `ASSERT_EQ`/`NE`/`LT`/`LE`/`GT`/`GE`
 - `EXPECT_FLOAT_EQ`/`DOUBLE_EQ`/`NEAR` and `ASSERT_*` variants
+- `EXPECT_NO_THROW`/`ASSERT_NO_THROW` (run the statement: with
+  `-fno-exceptions` a throw traps and ends the run)
+- `SCOPED_TRACE` (no-op)
+- `EXPECT_DEATH`/`ASSERT_DEATH` and `GTEST_FLAG_SET` (no-ops: the
+  statement is not evaluated, so a death test passes without testing
+  anything)
 - `::testing::InitGoogleTest` (no-op)
 - `RUN_ALL_TESTS()` (calls `wcs_run_tests`)
 
@@ -52,7 +58,7 @@ Not supported (yet):
 - Test fixtures (`TEST_F`, `::testing::Test` base class)
 - Parameterized tests (`TEST_P`)
 - Custom matchers (`EXPECT_THAT`)
-- Death tests
+- Death tests that actually run (see above)
 - GMock
 
 If a consumer's tests need these, extend the adapter or skip those

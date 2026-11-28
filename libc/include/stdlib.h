@@ -2,9 +2,9 @@
  * Source: https://github.com/ifduyue/musl/blob/master/include/stdlib.h
  * License: MIT (see LICENSES/LICENSE-musl).
  *
- * malloc/free/calloc/realloc/aligned_alloc are implemented (libc/src/dlmalloc/).
- * abort, atexit, exit, getenv, system, etc. are declared but NOT implemented;
- * calling them produces a link-time error.
+ * malloc/free/calloc/realloc/aligned_alloc are implemented (libc/src/dlmalloc/),
+ * and abort traps (libc/src/abort.c). atexit, exit, getenv, system, etc. are
+ * declared but NOT implemented; calling them produces a link-time error.
  */
 #ifndef _STDLIB_H
 #define _STDLIB_H

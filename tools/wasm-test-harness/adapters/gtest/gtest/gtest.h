@@ -149,6 +149,26 @@ struct AssertHelper {
 
 #define SCOPED_TRACE(message) static_cast<void>(0)
 
+// ---- EXPECT_NO_THROW / ASSERT_NO_THROW(statement) ---------------------------
+//
+// Consumers build with -fno-exceptions, where a throw traps and ends the
+// whole run, so there is nothing to catch: run the statement. Variadic so
+// a braced statement with top-level commas stays one argument.
+
+#define EXPECT_NO_THROW(...) do { __VA_ARGS__; } while (0)
+#define ASSERT_NO_THROW(...) do { __VA_ARGS__; } while (0)
+
+// ---- EXPECT_DEATH / ASSERT_DEATH(statement, regex) --------------------------
+//
+// Death tests need a child process, and wasm has none: an abort traps the
+// whole module. The statement is not evaluated, so the check passes without
+// testing anything. GTEST_FLAG_SET is a no-op so the usual
+// death_test_style setup compiles.
+
+#define EXPECT_DEATH(statement, regex) static_cast<void>(0)
+#define ASSERT_DEATH(statement, regex) static_cast<void>(0)
+#define GTEST_FLAG_SET(name, value) static_cast<void>(0)
+
 // ---- Test main shims --------------------------------------------------------
 
 namespace testing {

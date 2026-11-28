@@ -5,6 +5,8 @@
  * Most function declarations here are NOT IMPLEMENTED by the
  * wasm-cxx-shim libc. The header exists so libc++'s STL chain
  * compiles; calling fopen/fwrite/etc. produces a link-time error.
+ * stdin/stdout/stderr exist, and fprintf/vfprintf accept and drop
+ * their output (libc/src/stdio.c).
  */
 #ifndef _STDIO_H
 #define _STDIO_H

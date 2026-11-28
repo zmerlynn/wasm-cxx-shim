@@ -12,6 +12,18 @@ Allocator (dlmalloc):
 Memory + string ops (musl):
 - `memcpy`, `memmove`, `memset`, `memcmp`, `strlen`
 
+Process control (hand-written):
+- `abort` - executes a wasm `unreachable` trap, the same as the libcxx
+  component's `__libcpp_verbose_abort` and `__cxa_throw`. Nothing runs
+  after it and nothing is printed.
+
+Output (hand-written, discarding):
+- `stdin`, `stdout`, `stderr` - distinct dummy `FILE` objects.
+- `fprintf`, `vfprintf` - drop the output and return 0. The format
+  string and arguments are not read. They exist because a library may
+  print a diagnostic just before it aborts. Every other stdio function
+  still fails to link.
+
 Internal-only:
 - `sbrk` — synthetic, wraps `__builtin_wasm_memory_grow`. Despite the
   name, this is **not a syscall**; it produces no WASI imports.
@@ -33,7 +45,7 @@ compile against this shim:
 | `<alloca.h>` | hand-written | `#define alloca __builtin_alloca` |
 | `<time.h>` | hand-written | type names only (`time_t`, `clock_t`, `tm`, `timespec`); no `time()`/`clock_gettime()` |
 
-Most stdio/stdlib **functions** declared above are unimplemented — calling
+Most stdio/stdlib **functions** declared above (all but the allocator, `abort`, `fprintf` and `vfprintf`) are unimplemented — calling
 `fopen`, `time`, `wcscpy` etc. produces a link-time error. That's
 intentional: the headers exist so libc++'s STL chain compiles; the
 runtime symbols are explicitly *not* in scope.
@@ -56,6 +68,8 @@ By demand only. Not in scope for v0.1:
 
 | File | Upstream | License | Notes |
 |---|---|---|---|
+| `src/abort.c` | hand-written | MIT | `abort()` as `__builtin_trap()` |
+| `src/stdio.c` | hand-written | MIT | dummy `stdin`/`stdout`/`stderr`, discarding `fprintf`/`vfprintf` |
 | `src/dlmalloc/malloc.c` | [WebAssembly/wasi-libc `dlmalloc/src/malloc.c`](https://github.com/WebAssembly/wasi-libc/blob/main/dlmalloc/src/malloc.c) (Doug Lea malloc v2.8.6 verbatim) | CC0 / public domain | unmodified |
 | `src/dlmalloc/dlmalloc.c` | derived from [wasi-libc `dlmalloc/src/dlmalloc.c`](https://github.com/WebAssembly/wasi-libc/blob/main/dlmalloc/src/dlmalloc.c) | MIT (also Apache-2.0) | trimmed: drops musl alias machinery, `<malloc.h>`/`<errno.h>` deps, `posix_memalign`/`malloc_usable_size`. Hardcodes wasm page size; inlines `ENOMEM`/`EINVAL` |
 | `src/dlmalloc/sbrk.c` | derived from [wasi-libc `libc-bottom-half/sources/sbrk.c`](https://github.com/WebAssembly/wasi-libc/blob/main/libc-bottom-half/sources/sbrk.c) | MIT | trimmed: `<errno.h>`/`<unistd.h>`/`<stdlib.h>` deps, `errno` set on OOM |

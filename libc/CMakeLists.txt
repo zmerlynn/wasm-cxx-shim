@@ -3,7 +3,8 @@
 # Independently buildable: a consumer can `add_subdirectory(libc)` from this
 # repo without involving libm or libcxx.
 #
-# Provides: malloc/free/calloc/realloc/aligned_alloc + memcpy/memmove/memset/memcmp.
+# Provides: malloc/free/calloc/realloc/aligned_alloc + memcpy/memmove/memset/memcmp
+# + abort + a discarding fprintf/vfprintf with stdin/stdout/stderr.
 # Plus a synthetic in-wasm sbrk wrapping memory.grow.
 # See README.md for symbol list, source provenance, and swap instructions.
 
@@ -17,6 +18,10 @@ set(WASM_CXX_SHIM_LIBC_SOURCES
     src/musl/memset.c
     src/musl/memcmp.c
     src/musl/strlen.c
+    # abort as a wasm trap
+    src/abort.c
+    # stdin/stdout/stderr + fprintf/vfprintf that drop their output
+    src/stdio.c
 )
 
 # malloc.c is #include'd from dlmalloc.c, not compiled directly. List it

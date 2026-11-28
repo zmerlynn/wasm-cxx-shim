@@ -35,6 +35,36 @@ version where the macro guard appears natively.
 
 ---
 
+## Unreleased
+
+Moves the tested pin to manifold master `2cac6b03`. Since `74493803`
+manifold calls `std::abort()` when a `Vec` allocation fails
+(elalish/manifold#2005), prints to `stderr` before aborting on a short
+C API options struct, and uses `nextafter` to count revolve divisions.
+Its tests also use `EXPECT_NO_THROW`, a death test, and threads that
+wait on a flag.
+
+### Added
+
+- `libc`: `abort()`, as a wasm trap (`__builtin_trap()`), like
+  `__libcpp_verbose_abort` and `__cxa_throw` in `libcxx`.
+- `libc`: `stdin`, `stdout` and `stderr`, and `fprintf` / `vfprintf`
+  that drop their output and return 0. The rest of stdio still fails to
+  link.
+- `libm`: `nextafter`, vendored from wasi-libc's musl tree like the
+  rest, with a `libm-check` test. 45 `.c` files now.
+- gtest adapter: `EXPECT_NO_THROW` / `ASSERT_NO_THROW` run the
+  statement. `EXPECT_DEATH` / `ASSERT_DEATH` and `GTEST_FLAG_SET` are
+  no-ops, so a death test passes without testing anything.
+
+### Changed
+
+- Default `MANIFOLD_GIT_TAG` moved to manifold master `2cac6b03`.
+- `test/manifold-tests` `<thread>` stand-in: runs each function in
+  `join()` (or `detach()`, or the destructor) instead of the
+  constructor, so threads that wait on a flag the test sets afterwards
+  do not spin forever. Adds a no-op `std::this_thread::yield()`.
+
 ## v0.7.0 - drop the fake steady_clock (manifold 74493803) (2026-11-16)
 
 Moves the tested pin to manifold master `74493803`, which includes
