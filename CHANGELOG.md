@@ -15,6 +15,7 @@ combination in CI:
 
 | Shim version          | manifold                                      | Clipper2                                     | Patches shipped       |
 |-----------------------|-----------------------------------------------|----------------------------------------------|-----------------------|
+| v0.8.0                | `2cac6b03` (master, pre-4.0; no Clipper2)     | none (manifold master dropped it)            | 0                     |
 | v0.7.0                | `74493803` (master, pre-4.0; no Clipper2)     | none (manifold master dropped it)            | 0                     |
 | v0.6.0                | `46e5d2c9` (master, pre-4.0; no Clipper2)     | none (manifold master dropped it)            | 0                     |
 | v0.5.0                | `v3.5.0` (also verified against `v3.5.2`)     | inherits manifold's pin                      | 0                     |
@@ -35,7 +36,7 @@ version where the macro guard appears natively.
 
 ---
 
-## Unreleased
+## v0.8.0 - abort, nextafter and a discarding fprintf (manifold 2cac6b03) (2026-11-28)
 
 Moves the tested pin to manifold master `2cac6b03`. Since `74493803`
 manifold calls `std::abort()` when a `Vec` allocation fails
