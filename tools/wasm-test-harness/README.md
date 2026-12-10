@@ -41,7 +41,7 @@ For consumer tests using GoogleTest, the adapter at
 `adapters/gtest/gtest/gtest.h` covers:
 
 - `TEST(suite, name)`
-- `EXPECT_TRUE`/`FALSE`, `EXPECT_EQ`/`NE`/`LT`/`LE`/`GT`/`GE`
+- `EXPECT_TRUE`/`FALSE`, `EXPECT_EQ`/`NE`/`LT`/`LE`/`GT`/`GE`, `EXPECT_STREQ`
 - `ASSERT_TRUE`/`FALSE`, `ASSERT_EQ`/`NE`/`LT`/`LE`/`GT`/`GE`
 - `EXPECT_FLOAT_EQ`/`DOUBLE_EQ`/`NEAR` and `ASSERT_*` variants
 - `EXPECT_NO_THROW`/`ASSERT_NO_THROW` (run the statement: with

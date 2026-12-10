@@ -36,6 +36,20 @@ version where the macro guard appears natively.
 
 ---
 
+## Unreleased
+
+The default pin stays `2cac6b03`, which CI builds and tests. The full
+suite with manifold on was also run locally, not in CI, at `v4.0.0`,
+the pin manifold3d-sys builds.
+
+### Added
+
+- `libm`: `tanh`, with the `expm1` it calls, vendored from the same
+  wasi-libc commit as the rest, for manifold v4.0.0's `sdf_test.cpp`.
+- gtest adapter: `EXPECT_STREQ`, for manifold v4.0.0's
+  `manifoldc_test.cpp`. Two null pointers compare equal, as in
+  GoogleTest.
+
 ## v0.8.0 - abort, nextafter and a discarding fprintf (manifold 2cac6b03) (2026-11-28)
 
 Moves the tested pin to manifold master `2cac6b03`. Since `74493803`
