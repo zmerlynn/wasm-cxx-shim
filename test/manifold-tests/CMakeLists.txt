@@ -11,9 +11,9 @@
 # runner reports counts; exit status reflects pass/fail.
 #
 # Manifold's test_main.cpp normally provides a real `int main()` plus
-# filesystem-based fixture loading. Both are wrapped in
-# `#ifndef MANIFOLD_NO_FILESYSTEM` by patches/0003-... and we compile
-# with -DMANIFOLD_NO_FILESYSTEM=1, leaving just the helpers + Options.
+# filesystem-based fixture loading. Both are under
+# `#ifndef MANIFOLD_NO_FILESYSTEM`, and we compile with
+# -DMANIFOLD_NO_FILESYSTEM=1, leaving just the helpers + Options.
 # The wasm export is `wcs_run_tests` from the harness; the host
 # invokes that directly instead of main().
 #
@@ -48,17 +48,17 @@ set(_manifold_test_files
 #   * hull_test.cpp, properties_test.cpp, samples_test.cpp — include
 #     `samples.h` (the manifold/samples helper library), which we'd
 #     have to pull in along with the sample-geometry sources.
-#   * manifold_test.cpp — uses std::set + threading constructs without
-#     direct `<set>`/`<thread>` includes; relies on transitive pulls
-#     from headers our libcxx subset doesn't ship.
+#   * manifold_test.cpp - not tried with the current stubs. It was
+#     left out when it relied on transitive `<set>`/`<thread>` includes,
+#     and it now includes `<thread>` directly.
 #   * polygon_test.cpp — TESTs registered dynamically via
 #     RegisterPolygonTests, which loads from the polygons/ corpus
 #     directory and is no-op'd under MANIFOLD_NO_IOSTREAM — file would
 #     compile but contribute zero tests.
-#   * context_test.cpp — includes <thread> and <chrono> at file scope,
-#     neither of which our libcxx subset ships. Most of its TESTs are
-#     `#if MANIFOLD_PAR == 1` anyway, so the serial-build yield is
-#     small relative to the two stub headers it would cost.
+#   * context_test.cpp - includes <chrono> at file scope, which has
+#     no stub here (include/ has a <thread> stand-in). Most of its
+#     TESTs are `#if MANIFOLD_PAR == 1` anyway, so the serial-build
+#     yield is small.
 
 # Each test source compiles with:
 #   * gtest-shim BEFORE real GoogleTest's include path so
@@ -158,13 +158,11 @@ add_custom_target(manifold-tests ALL DEPENDS ${_tests_wasm})
 # wasm we ship, not just the lightweight ones — a future libcxx-extras
 # extension could pull in a stray symbol that gets surfaced as an
 # import, and we'd want CI to catch it here.
-if(WASM_OBJDUMP_EXECUTABLE)
-    add_test(NAME manifold_tests_imports_check
-        COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-imports.sh
-            ${WASM_OBJDUMP_EXECUTABLE}
-            ${_tests_wasm}
-    )
-endif()
+add_test(NAME manifold_tests_imports_check
+    COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-imports.sh
+        ${WASM_OBJDUMP_EXECUTABLE}
+        ${_tests_wasm}
+)
 
 # Size budget. Current: ~1.53 MB (boolean + boolean_complex +
 # cross_section + manifoldc + sdf + smooth, at the 2cac6b03 master pin;
@@ -180,11 +178,8 @@ add_test(NAME manifold_tests_size_budget
 )
 
 # Test runner: `node tools/wasm-test-harness/run.mjs <wasm>`.
-find_program(_manifold_tests_node NAMES node nodejs)
-if(_manifold_tests_node)
-    add_test(NAME manifold_tests_run
-        COMMAND ${_manifold_tests_node}
-            ${CMAKE_SOURCE_DIR}/tools/wasm-test-harness/run.mjs
-            ${_tests_wasm}
-    )
-endif()
+add_test(NAME manifold_tests_run
+    COMMAND ${NODE_EXECUTABLE}
+        ${CMAKE_SOURCE_DIR}/tools/wasm-test-harness/run.mjs
+        ${_tests_wasm}
+)

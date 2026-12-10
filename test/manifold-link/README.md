@@ -96,12 +96,12 @@ What it took to get green:
 
 1. **`MANIFOLD_PAR=OFF`** — manifold's parallel backend is a hard
    dependency on TBB/OpenMP we don't ship.
-2. **CMake auto-injection fix** in top-level CMakeLists
-   (`CMAKE_<LANG>_IMPLICIT_INCLUDE_DIRECTORIES ""` post-`project()`).
-   Stops CMake from prepending clang's resource dir as `-isystem`
-   before user `-isystem` paths, which was breaking libc++'s
-   `<cstddef>` → `<stddef.h>` resolution chain. Broadly useful — not
-   manifold-specific.
+2. **`CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES ""`** in
+   `wasm_cxx_shim_add_manifold()`'s scope. With
+   `CMAKE_EXPORT_COMPILE_COMMANDS` on, manifold copies that list into
+   `CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES`, which puts clang's
+   resource dir ahead of the `-isystem` chain and breaks libc++'s
+   `<cstddef>` -> `<stddef.h>` resolution.
 3. **`MANIFOLD_NO_IOSTREAM=ON`** — manifold's native build option
    (added in elalish/manifold#1690, merged 2026-05-04) propagates
    through to `MANIFOLD_NO_FILESYSTEM` and `CLIPPER2_NO_IOSTREAM`,

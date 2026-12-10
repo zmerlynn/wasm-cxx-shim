@@ -12,10 +12,6 @@
 # missing INSTALL_INTERFACE generator expressions, header dirs that
 # don't exist post-install, etc.).
 
-# Locate the runner. test/smoke and test/consumer share the imports check.
-find_program(NODE_EXECUTABLE NAMES node nodejs)
-find_program(WASM_OBJDUMP_EXECUTABLE wasm-objdump)
-
 set(_consumer_test_src "${CMAKE_CURRENT_SOURCE_DIR}/external")
 set(_consumer_test_run "${CMAKE_CURRENT_SOURCE_DIR}/run-consumer-test.sh")
 

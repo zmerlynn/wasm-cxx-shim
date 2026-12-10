@@ -27,6 +27,11 @@
 #         EXTRA_MANIFOLD_PATCHES <p>...     # caller-supplied patches to apply
 #     )
 #
+# To build a local manifold tree instead of fetching one, set
+# FETCHCONTENT_SOURCE_DIR_MANIFOLD to it. FetchContent then uses that
+# tree as it is: it neither downloads MANIFOLD_GIT_TAG nor applies
+# EXTRA_MANIFOLD_PATCHES.
+#
 # After the call, the `manifold` and `manifoldc` CMake targets exist
 # with the right manifold CMake options applied (MANIFOLD_TEST=OFF,
 # MANIFOLD_PAR=OFF, MANIFOLD_NO_IOSTREAM=ON, etc.) and ambient
@@ -122,19 +127,28 @@ function(wasm_cxx_shim_add_manifold)
     set(CLIPPER2_UTILS       OFF CACHE BOOL "" FORCE)
     set(CLIPPER2_EXAMPLES    OFF CACHE BOOL "" FORCE)
 
-    # Compile flags applied to manifold + Clipper2 sources via the
-    # ambient add_compile_options. These propagate to all
-    # subdirectories added afterward, which is what we want for a
-    # wasm32 build (consumer code wants the same flags). The
-    # NO_IOSTREAM/NO_FILESYSTEM macros are now set as PUBLIC compile
-    # defs by manifold itself (via the carry-patch); we no longer
-    # need to add them here.
+    # No shared libraries on wasm32-unknown-unknown. manifold defaults
+    # BUILD_SHARED_LIBS to ON, and CMake warns about every SHARED library.
+    set(BUILD_SHARED_LIBS OFF)
+
+    # With CMAKE_EXPORT_COMPILE_COMMANDS on, manifold copies the compiler's
+    # implicit include directories into CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES.
+    # That puts clang's resource dir ahead of the -isystem chain, so its
+    # <stddef.h> shadows libc++'s and <cstddef> fails. Clearing the list
+    # here only affects manifold, since this is function scope.
+    set(CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES "")
+
+    # Compile flags applied to manifold (and Clipper2 on 3.x pins) via
+    # the ambient add_compile_options. They are set on the calling
+    # directory, so they also apply to targets the caller adds after
+    # this call. manifold sets MANIFOLD_PAR=-1 and the
+    # NO_IOSTREAM/NO_FILESYSTEM macros as PUBLIC compile definitions
+    # itself.
     add_compile_options(
         -fno-exceptions
         -fno-rtti
         -nostdlib
         -nostdinc++
-        -DMANIFOLD_PAR=-1
         -DCLIPPER2_MAX_DECIMAL_PRECISION=8
     )
 

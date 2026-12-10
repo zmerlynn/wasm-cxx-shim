@@ -120,13 +120,11 @@ add_custom_target(manifold-link-probe ALL DEPENDS ${_probe_wasm})
 
 # ---- Tests ----
 
-if(WASM_OBJDUMP_EXECUTABLE)
-    add_test(NAME manifold_link_imports_check
-        COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-imports.sh
-            ${WASM_OBJDUMP_EXECUTABLE}
-            ${_probe_wasm}
-    )
-endif()
+add_test(NAME manifold_link_imports_check
+    COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-imports.sh
+        ${WASM_OBJDUMP_EXECUTABLE}
+        ${_probe_wasm}
+)
 
 # Size budget. Current: ~412 KB at the 2cac6b03 master pin; budget 450 KB to absorb minor growth
 # (manifold's library code is the dominant contributor; a meaningful
@@ -137,11 +135,8 @@ add_test(NAME manifold_link_size_budget
         460800
 )
 
-find_program(_manifold_link_node NAMES node nodejs)
-if(_manifold_link_node)
-    add_test(NAME manifold_link_run
-        COMMAND ${_manifold_link_node}
-            ${CMAKE_CURRENT_SOURCE_DIR}/run.mjs
-            ${_probe_wasm}
-    )
-endif()
+add_test(NAME manifold_link_run
+    COMMAND ${NODE_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/run.mjs
+        ${_probe_wasm}
+)

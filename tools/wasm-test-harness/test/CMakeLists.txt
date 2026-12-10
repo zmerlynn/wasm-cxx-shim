@@ -55,17 +55,12 @@ add_custom_target(wasm-cxx-shim-test-harness-self-test ALL
 # Imports check on the self-test wasm. The lightweight build path
 # (no manifold) only otherwise asserts no-imports for the smoke wasm;
 # the self-test exercises a different link cocktail (harness.a + libc
-# only, no libcxx) that's worth its own assertion. Re-find the
-# wasm-objdump binary if the smoke test's CMakeLists hasn't already
-# populated the cache (subdir order may vary).
-find_program(WASM_OBJDUMP_EXECUTABLE wasm-objdump)
-if(WASM_OBJDUMP_EXECUTABLE)
-    add_test(NAME harness_self_test_imports_check
-        COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-imports.sh
-            ${WASM_OBJDUMP_EXECUTABLE}
-            ${_self_wasm}
-    )
-endif()
+# only, no libcxx) that's worth its own assertion.
+add_test(NAME harness_self_test_imports_check
+    COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-imports.sh
+        ${WASM_OBJDUMP_EXECUTABLE}
+        ${_self_wasm}
+)
 
 # Size budget. Current: ~3.5 KB; budget 6 KB. The self-test wasm is
 # essentially harness.a + a test source — drift from this baseline
@@ -77,11 +72,8 @@ add_test(NAME harness_self_test_size_budget
         6144
 )
 
-find_program(_self_test_node NAMES node nodejs)
-if(_self_test_node)
-    add_test(NAME wasm_test_harness_self_test
-        COMMAND ${_self_test_node}
-            ${CMAKE_CURRENT_SOURCE_DIR}/run.mjs
-            ${_self_wasm}
-    )
-endif()
+add_test(NAME wasm_test_harness_self_test
+    COMMAND ${NODE_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/run.mjs
+        ${_self_wasm}
+)

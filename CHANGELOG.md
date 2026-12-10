@@ -49,6 +49,39 @@ the pin manifold3d-sys builds.
 - gtest adapter: `EXPECT_STREQ`, for manifold v4.0.0's
   `manifoldc_test.cpp`. Two null pointers compare equal, as in
   GoogleTest.
+- `wasm_cxx_shim_add_manifold()` documents `FETCHCONTENT_SOURCE_DIR_MANIFOLD`
+  for building a local manifold tree. FetchContent already honored it.
+
+### Changed
+
+- `wasm_cxx_shim_add_manifold()` clears
+  `CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES` in its own scope. With
+  `CMAKE_EXPORT_COMPILE_COMMANDS` on, manifold copies that list into
+  `CMAKE_CXX_STANDARD_INCLUDE_DIRECTORIES`, which put clang's resource
+  dir ahead of libc++ and broke `<cstddef>` for a consumer with compile
+  commands on. The top-level CMakeLists and the toolchain file no longer
+  clear it for every target.
+- `wasm_cxx_shim_add_manifold()` sets `BUILD_SHARED_LIBS` off for
+  manifold, which silences CMake's warnings about SHARED libraries, and
+  no longer passes `-DMANIFOLD_PAR=-1`: manifold defines it itself when
+  `MANIFOLD_PAR` is off.
+- The configure fails on a clang older than 20, since `__config_site`
+  uses LLVM 20's numeric `_LIBCPP_HAS_*` macros. The toolchain file no
+  longer probes LLVM 18 and 19.
+- With tests on, `node` and `wasm-objdump` are required at configure
+  time. A missing one used to drop the tests that need it, so ctest
+  could pass with every zero-import check gone.
+
+### Fixed
+
+- The toolchain file's missing-`wasm-ld` message expanded an unset
+  variable and suggested `brew install lld@`.
+- `scripts/fetch-libm-sources.sh` finds the shim root from its own
+  location instead of `git rev-parse`, so it works outside a git
+  checkout.
+- `test/manifold-tests` docs no longer say manifold vendors GoogleTest,
+  and give current reasons for skipping `manifold_test.cpp` and
+  `context_test.cpp`.
 
 ## v0.8.0 - abort, nextafter and a discarding fprintf (manifold 2cac6b03) (2026-11-28)
 

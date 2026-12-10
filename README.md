@@ -98,7 +98,9 @@ pin. The tested-pin combination for each shim release is documented
 in [`CHANGELOG.md`](CHANGELOG.md); overrides for arbitrary refs +
 custom patch sets are supported via the helper's named arguments — see
 [`cmake/WasmCxxShimManifold.cmake`](cmake/WasmCxxShimManifold.cmake)
-for the full API.
+for the full API. To build a local manifold tree instead of fetching
+one, set `FETCHCONTENT_SOURCE_DIR_MANIFOLD` to it. The helper then
+neither downloads a tag nor applies patches.
 
 The shim's [`test/manifold-link/`](test/manifold-link/) is a worked
 example that consumes this helper.

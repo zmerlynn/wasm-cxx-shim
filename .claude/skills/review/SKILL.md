@@ -310,9 +310,11 @@ For any change touching `libc/src/dlmalloc/malloc.c`,
 - **CMakePresets.json** has a `wasm32` configure preset and a matching
   build/test preset. The build preset enables tests
   (`-DWASM_CXX_SHIM_BUILD_TESTS=ON`).
-- **CI uses LLVM 18+.** The CI matrix should cover LLVM 18, 19, 20,
-  21 (or whichever range is current). Older LLVM is a flag day for
-  libc++ ABI; newer LLVM should be added when available.
+- **CI uses LLVM 20+.** The CI matrix should cover LLVM 20 and 21 (or
+  whichever range is current). 20 is the floor: `__config_site` uses
+  LLVM 20's numeric `_LIBCPP_HAS_*` macros, and the top-level
+  CMakeLists refuses an older clang. Newer LLVM should be added when
+  available.
 - **CI runs the smoke test under Node, not just builds.** `ctest
   --output-on-failure` should be a CI step. A green build that didn't
   exercise the smoke runner is a false positive.

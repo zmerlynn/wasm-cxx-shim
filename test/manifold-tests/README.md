@@ -33,8 +33,7 @@ cannot do what their names say here:
   filesystem-based fixture I/O. Provides `Options options;` and the
   helpers (`ExpectMeshes`, `RelatedGL`, `CheckGL`, `CheckStrictly`,
   `CubeSTL`, `CubeUV`, ...) that consumer test files call.
-- The test files (`boolean_test.cpp`, `sdf_test.cpp`,
-  `cross_section_test.cpp`) compiled against the gtest-shim adapter
+- The test files compiled against the gtest-shim adapter
   at `tools/wasm-test-harness/adapters/gtest/` — `TEST(...)`,
   `EXPECT_*`, and `ASSERT_*` macros expand to `WCS_*` calls in the
   harness.
@@ -68,9 +67,10 @@ cannot do what their names say here:
            wcs_run_tests()   (wasm export, called from Node)
 ```
 
-The adapter is on the include path BEFORE manifold's vendored
-GoogleTest, so `#include "gtest/gtest.h"` resolves to it. Test sources
-compile unmodified.
+The adapter is the only `gtest/gtest.h` on the include path (manifold
+is built with `MANIFOLD_TEST=OFF`, so it never fetches GoogleTest), so
+`#include "gtest/gtest.h"` resolves to it. Test sources compile
+unmodified.
 
 ## Adding more test files
 
@@ -104,10 +104,10 @@ Things that may need extending when you do:
   manifold/samples helper library + sample-geometry sources wired in.
   Manifold gates `samples` on `MANIFOLD_TEST=ON` which we have OFF, so
   it's not currently built.
-- **Direct `<set>` use**: tests like `manifold_test.cpp` reference
-  `std::set` without a direct `#include <set>`, relying on transitive
-  pulls from headers our libcxx subset doesn't ship. Adding such a test
-  means either patching the test source or extending the libcxx subset.
+- **`manifold_test.cpp`** was left out when it relied on transitive
+  `<set>`/`<thread>` includes. It now includes `<thread>` directly and
+  has not been tried with the current stubs (see the skip list in
+  `CMakeLists.txt`).
 
 ## Test-only stand-in headers
 

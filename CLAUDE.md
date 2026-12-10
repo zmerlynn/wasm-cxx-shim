@@ -93,8 +93,11 @@ this order:
    work. CI installs upstream LLVM directly.
 
 Required tools at runtime: `clang`, `clang++`, `wasm-ld`, `llvm-ar`,
-`llvm-ranlib`. Plus `wabt` for `wasm-objdump` / `wasm-nm` (used by
-test assertions). `node v20+` for the smoke test runner.
+`llvm-ranlib`, from LLVM 20 or later (the top-level CMakeLists fails
+the configure on an older clang). Plus `wabt` for `wasm-objdump` /
+`wasm-nm` (used by test assertions). `node v20+` for the smoke test
+runner. With tests on, a missing `node` or `wasm-objdump` fails the
+configure.
 
 ## Build & test
 
