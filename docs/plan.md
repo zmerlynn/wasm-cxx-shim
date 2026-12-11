@@ -457,7 +457,7 @@ upstream sources and signatures without re-doing the search.
 ### pca006132 (manifold #1046)
 
 - **Source**: GitHub discussion comment 2024-11-20 by `@pca006132` in
-  https://github.com/elalish/manifold/discussions/1046#discussioncomment-11302257
+  https://github.com/elalish/manifold/discussions/1046#discussioncomment-11318698
 - **Working branch**: `https://github.com/pca006132/manifold/tree/wasm32-unknown-unknown`,
   head SHA `85a4a9b343c5bfd8f2d0699f1b627389676fed69`. Two manifold-side
   patches: one strips `dynamic_pointer_cast` for `-fno-rtti`

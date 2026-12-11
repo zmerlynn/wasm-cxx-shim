@@ -130,6 +130,6 @@ underneath libcxx underneath user code — but each layer here is a
 
 ## License
 
-MIT (see [LICENSE](LICENSE)). Where source is derived from third-party
-projects (musl, dlmalloc, libc++/libc++abi reference shims), original
-license + attribution is preserved alongside the code.
+MIT (see [LICENSE](LICENSE)). Code from other projects (musl,
+dlmalloc, wasi-libc, libc++) keeps its own license and attribution.
+See [`LICENSES/README.md`](LICENSES/README.md).

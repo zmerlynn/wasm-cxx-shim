@@ -115,6 +115,23 @@ the pin manifold3d-sys builds.
 
 ### Fixed
 
+- `LICENSE` ended with two lines of stray tool output after the MIT
+  text.
+- License inventory: `LICENSES/LICENSE-llvm` (libc++'s `LICENSE.TXT` at
+  `llvmorg-20.1.8`) covers `__config_site` and the libc++-derived parts
+  of `libcxx-extras.cpp`. `LICENSE-dlmalloc` has the full CC0 1.0 text.
+  The musl row lists `math.h` and the musl-derived `features.h` and
+  `bits/alltypes.h`, and leaves out the shim's own `endian.h`.
+  `dlmalloc.c` and `sbrk.c` say that wasi-libc offers them under
+  Apache-2.0 WITH LLVM-exception, Apache-2.0 or MIT, and that the shim
+  uses MIT.
+- Provenance: the links to pca006132's experiment named a comment id
+  that does not exist (the post is 11318698). Source links name the
+  commits the files match (wasi-libc `41edcb99` for libc, `4ec32c50`
+  for libm, musl `5122f9f3` for the libc headers, `llvmorg-20.1.8` for
+  libc++) instead of moving branches. `malloc.c` and the musl sources
+  are described as wasi-libc's copies, and `math.h` as carrying a
+  wasi-libc block that upstream musl lacks.
 - `expect-link-failure.sh` exited 0 when its source failed to compile,
   so a typo or header drift passed `negative_link_unimplemented`
   without the link ever running.

@@ -79,15 +79,14 @@ Vendored layout:
 - `include/math.h` - from `musl/include/`, the public header
   consumers see
 
+musl-derived, trimmed by hand (MIT, see `LICENSES/LICENSE-musl`):
+- `include/features.h`, `include/bits/alltypes.h` - must stay
+  byte-identical to the copies under `libc/include/`
+
 Hand-written:
-- `include/features.h` - must match `libc/include/features.h`
-  byte for byte (see `scripts/fetch-libm-sources.sh`).
 - `src/internal/endian.h` — 5-line shim. Wasm is little-endian per
   WebAssembly Core Spec §2.1.4. Duplicated from `libc/include/endian.h`
   on purpose (libm is independently buildable; can't pull from libc).
-- `include/bits/alltypes.h` — minimal stub providing `float_t` and
-  `double_t`. Upstream musl generates a much larger file from a
-  TYPEDEF-template; we don't need any of the time/sigset/etc machinery.
 
 Licensing: musl ships as MIT under a project-wide LICENSE file
 (reproduced as `LICENSES/LICENSE-musl` in this repo). Many files under

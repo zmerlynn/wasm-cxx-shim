@@ -1,26 +1,32 @@
 # LICENSES
 
 License texts for third-party code vendored into this repo. The repo
-itself is MIT (see top-level `LICENSE`); these files cover the
-upstream code we redistribute.
+itself is MIT (see top-level `LICENSE`). These files cover the
+upstream code we redistribute, which keeps its own license.
 
-| File | Covers | Compatible with MIT |
+| File | License | Covers |
 |---|---|---|
-| `LICENSE-musl` | musl libm + mem* sources under `libc/src/musl/`, `libm/src/musl/`, `libm/src/internal/`, plus our vendored `<stdio.h>`/`<stdlib.h>` | yes (MIT) |
-| `LICENSE-dlmalloc` | `libc/src/dlmalloc/malloc.c` (Doug Lea malloc v2.8.6) | yes (CC0) |
+| `LICENSE-musl` | MIT | musl sources under `libc/src/musl/` and `libm/src/musl/`, the headers under `libm/src/internal/` except the shim's own `endian.h`, the vendored headers `libc/include/stdio.h`, `libc/include/stdlib.h` and `libm/include/math.h`, and the musl-derived `features.h` and `bits/alltypes.h` under both `libc/include/` and `libm/include/` |
+| `LICENSE-dlmalloc` | CC0 (public domain) | `libc/src/dlmalloc/malloc.c` (Doug Lea malloc 2.8.6 as wasi-libc carries it) |
+| `LICENSE-llvm` | Apache-2.0 WITH LLVM-exception (libc++'s `LICENSE.TXT` at `llvmorg-20.1.8`) | `test/smoke/include/__config_site` (adapted), and the parts of `test/manifold-link/libcxx-extras.cpp` adapted from libc++'s `src/memory.cpp`, `src/new_helpers.cpp` and `src/memory_resource.cpp` |
 
 In addition, several `.c` files under `libm/src/musl/` carry their own
 per-file copyright headers (FreeBSD/Sun Microsystems, Arm Limited).
-Those headers are preserved verbatim within each file. Their license
-terms are MIT-compatible.
+Those headers are preserved verbatim within each file. Their terms
+are permissive and compatible with MIT.
+
+The musl code comes through wasi-libc's musl tree, which includes
+wasi-libc's own changes and its `arch/wasm32` headers. wasi-libc offers
+those under MIT as well.
 
 The wasi-libc-derived wrapper code (`libc/src/dlmalloc/dlmalloc.c`,
-`libc/src/dlmalloc/sbrk.c`) is dual-licensed by the upstream WebAssembly
-project under Apache-2.0-with-LLVM-exception OR MIT. We redistribute
-under MIT (matching this repo's top-level license).
+`libc/src/dlmalloc/sbrk.c`) is licensed by wasi-libc under Apache-2.0
+WITH LLVM-exception, Apache-2.0 or MIT. We redistribute it under MIT,
+matching this repo's top-level license.
 
 ## Sources
 
 - musl libc: https://www.musl-libc.org/ (mirror: https://github.com/ifduyue/musl)
 - wasi-libc: https://github.com/WebAssembly/wasi-libc
 - dlmalloc: https://gee.cs.oswego.edu/pub/misc/malloc.c
+- libc++: https://github.com/llvm/llvm-project/tree/llvmorg-20.1.8/libcxx
