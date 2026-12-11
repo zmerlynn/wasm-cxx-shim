@@ -3,14 +3,22 @@
 // Reference for the symbol set + signatures we're replacing:
 //   https://github.com/llvm/llvm-project/blob/main/libcxx/src/new.cpp
 //
-// Provides all 7 variants the linker reports as undefined when building
-// C++ code that uses STL containers on wasm32-unknown-unknown:
-//   4 × operator new   (default, array, align_val, nothrow)
-//   3 × operator delete (default, array, align_val)
+// Provides the variants manifold, its C bindings, its tests and
+// test/manifold-link/libcxx-extras.cpp reference:
+//   operator new(size_t)              everywhere
+//   operator new(size_t, nothrow_t)   manifold (libc++'s temporary
+//                                     buffer for std::stable_sort)
+//   operator new(size_t, align_val_t) libcxx-extras.cpp (pmr), and
+//                                     manifold at -O0
+//   operator delete(void*), (void*, size_t), (void*, align_val_t),
+//                   (void*, size_t, align_val_t)
 //
-// The array nothrow / align_val nothrow / sized-delete variants are
-// not provided. Consumers haven't reported needing them. Add
-// by demand.
+// The sized aligned delete is referenced only at -O0: there every
+// std::allocator<T>::deallocate keeps libc++'s run-time
+// over-alignment branch, which -Os folds away.
+//
+// The array forms and the other aligned, sized or nothrow variants
+// are not provided, since nothing references them. Add by demand.
 //
 // Critical: this TU must NOT #include <new> or any other libc++
 // header. We don't ship libc++ headers, and a consumer's <new> may
@@ -49,10 +57,6 @@ void* operator new(size_t size) {
     return p;
 }
 
-void* operator new[](size_t size) {
-    return ::operator new(size);
-}
-
 void* operator new(size_t size, std::align_val_t align) {
     // C11 aligned_alloc requires size to be a multiple of the alignment.
     // Our libc's dlmalloc-backed version does not care, but a consumer
@@ -81,19 +85,12 @@ void* operator new(size_t size, const std::nothrow_t&) noexcept {
 // so no null-check needed.
 //
 // Both sized and unsized variants must be provided: clang ≥ 14 with C++14+
-// emits sized-delete calls (_ZdlPvm / _ZdaPvm) by default. The size info is
+// emits sized-delete calls (_ZdlPvm) by default. The size info is
 // useful to a real allocator that wants to skip its tree lookup; dlmalloc
 // doesn't need it, so we ignore the size argument.
 // ----------------------------------------------------------------------------
 
-// unsized
-void operator delete  (void* p) noexcept                                       { free(p); }
-void operator delete[](void* p) noexcept                                       { free(p); }
-void operator delete  (void* p,                std::align_val_t) noexcept      { free(p); }
-void operator delete[](void* p,                std::align_val_t) noexcept      { free(p); }
-
-// sized (C++14)
-void operator delete  (void* p, size_t)                          noexcept      { free(p); }
-void operator delete[](void* p, size_t)                          noexcept      { free(p); }
-void operator delete  (void* p, size_t,        std::align_val_t) noexcept      { free(p); }
-void operator delete[](void* p, size_t,        std::align_val_t) noexcept      { free(p); }
+void operator delete(void* p) noexcept                                   { free(p); }
+void operator delete(void* p, size_t) noexcept                           { free(p); }
+void operator delete(void* p, std::align_val_t) noexcept                 { free(p); }
+void operator delete(void* p, size_t, std::align_val_t) noexcept         { free(p); }

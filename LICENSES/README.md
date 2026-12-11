@@ -8,7 +8,7 @@ upstream code we redistribute, which keeps its own license.
 |---|---|---|
 | `LICENSE-musl` | MIT | musl sources under `libc/src/musl/` and `libm/src/musl/`, the headers under `libm/src/internal/` except the shim's own `endian.h`, the vendored headers `libc/include/stdio.h`, `libc/include/stdlib.h` and `libm/include/math.h`, and the musl-derived `features.h` and `bits/alltypes.h` under both `libc/include/` and `libm/include/` |
 | `LICENSE-dlmalloc` | CC0 (public domain) | `libc/src/dlmalloc/malloc.c` (Doug Lea malloc 2.8.6 as wasi-libc carries it) |
-| `LICENSE-llvm` | Apache-2.0 WITH LLVM-exception (libc++'s `LICENSE.TXT` at `llvmorg-20.1.8`) | `test/smoke/include/__config_site` (adapted), and the parts of `test/manifold-link/libcxx-extras.cpp` adapted from libc++'s `src/memory.cpp`, `src/new_helpers.cpp` and `src/memory_resource.cpp` |
+| `LICENSE-llvm` | Apache-2.0 WITH LLVM-exception (libc++'s `LICENSE.TXT` at `llvmorg-20.1.8`) | `test/smoke/include/__config_site` (adapted), and the parts of `test/manifold-link/libcxx-extras.cpp` adapted from libc++'s `src/memory.cpp`, `src/new_helpers.cpp`, `src/bind.cpp` and `src/memory_resource.cpp` |
 
 In addition, several `.c` files under `libm/src/musl/` carry their own
 per-file copyright headers (FreeBSD/Sun Microsystems, Arm Limited).

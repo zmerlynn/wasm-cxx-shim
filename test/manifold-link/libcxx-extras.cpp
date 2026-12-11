@@ -4,16 +4,17 @@
 // the main libcxx component intentionally doesn't ship:
 //   * std::__1::__shared_count / __shared_weak_count out-of-line
 //     methods (from libc++'s src/memory.cpp)
-//   * std::nothrow global, std::__throw_bad_alloc (from libc++'s
-//     src/new_helpers.cpp)
-//   * std::bad_weak_ptr key functions
+//   * the std::nothrow global (from libc++'s src/new_helpers.cpp)
+//   * std::placeholders::_1 to _3 (from libc++'s src/bind.cpp)
 //   * std::pmr default resources and unsynchronized_pool_resource
 //     (adapted from libc++'s src/memory_resource.cpp; see below)
 //
 // These are documented in libcxx/README.md as "consumers will surface
 // link errors and need to compile [the upstream libc++ source files]
-// themselves." This file IS that compilation, scoped to the manifold-
-// link smoke. It's NOT part of the main libcxx component because it
+// themselves." This file IS that compilation, for manifold: the
+// manifold-link probe and test/manifold-tests link it, the -O0 smoke
+// test compiles and links it, and consumers building manifold (such
+// as manifold3d-sys) copy it. It's NOT part of the main libcxx component because it
 // requires `#include <memory>` / `<new>` which we deliberately keep
 // out of the main libcxx stubs (insulation from libc++ version
 // drift). Including those headers couples this TU to libc++'s
@@ -33,30 +34,31 @@
 // References (the upstream files we're emulating):
 //   https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/libcxx/src/memory.cpp
 //   https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/libcxx/src/new_helpers.cpp
+//   https://github.com/llvm/llvm-project/blob/llvmorg-20.1.8/libcxx/src/bind.cpp
 
+#include <functional>
 #include <memory>
 #include <new>
 #include <typeinfo>
 
-// ---- std::nothrow + __throw_bad_alloc (from new_helpers.cpp) ----
+// ---- std::nothrow (from new_helpers.cpp) ----
+//
+// new_helpers.cpp also defines std::__throw_bad_alloc, and memory.cpp
+// the std::bad_weak_ptr key functions. Nothing references them with
+// exceptions and localization off, so they are left out. bad_weak_ptr
+// derives from std::exception, so leaving it out also means nothing
+// needs std::exception's key functions.
 
 namespace std {  // intentionally NOT versioned (matches libc++ upstream)
 
 const nothrow_t nothrow{};
 
-[[noreturn]] void __throw_bad_alloc() {
-    __builtin_trap();
-}
-
 }  // namespace std
 
-// ---- bad_weak_ptr key functions + shared_count/__shared_weak_count
-//      out-of-line methods (from memory.cpp) ----
+// ---- __shared_count/__shared_weak_count out-of-line methods (from
+//      memory.cpp) ----
 
 namespace std { inline namespace __1 {
-
-bad_weak_ptr::~bad_weak_ptr() noexcept {}
-const char* bad_weak_ptr::what() const noexcept { return "bad_weak_ptr"; }
 
 __shared_count::~__shared_count() {}
 __shared_weak_count::~__shared_weak_count() {}
@@ -121,9 +123,25 @@ _LIBCPP_EXPORTED_FROM_ABI size_t __hash_memory(_LIBCPP_NOESCAPE const void* key,
 
 }}  // namespace std::__1
 
+// ---- std::placeholders (from bind.cpp) ----
+//
+// <functional> declares _1 to _10 extern const. The C bindings'
+// std::bind calls reference _1 to _3 at -O0. At -Os the references to
+// these empty objects fold away. bind.cpp defines all ten. Only the
+// three manifold uses are here, so a consumer reaching for another gets
+// a link error naming it.
+
+namespace std { inline namespace __1 { namespace placeholders {
+
+const __ph<1> _1{};
+const __ph<2> _2{};
+const __ph<3> _3{};
+
+}}}  // namespace std::__1::placeholders
+
 // ---- std::pmr (adapted from memory_resource.cpp) ----
 //
-// manifold master's Boolean2 engine allocates through
+// manifold's polygon triangulation (src/polygon.cpp) allocates through
 // std::pmr::unsynchronized_pool_resource. libc++ declares it in
 // <memory_resource> but defines it in src/memory_resource.cpp. What this
 // provides, for single-threaded use:

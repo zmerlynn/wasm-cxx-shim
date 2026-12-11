@@ -55,7 +55,7 @@ appears.
 |--------------|----------|------------------------|
 | [`libc/`](libc/) | malloc/free, memcpy/memmove/memset | musl libc subset, `walloc` for the allocator side |
 | [`libm/`](libm/) | sin, cos, pow, hypot, fma, etc. | musl libm, Rust's `libm` crate |
-| [`libcxx/`](libcxx/) | `__cxa_*`, `operator new`/`delete`, `__libcpp_verbose_abort`, virtual destructor stubs | LLVM's libc++ + libc++abi subset |
+| [`libcxx/`](libcxx/) | `__cxa_*`, `operator new`/`delete`, `__libcpp_verbose_abort`, `__next_prime` | LLVM's libc++ + libc++abi subset |
 
 Each subdirectory has its own `CMakeLists.txt` and is independently
 buildable. A consumer can do:

@@ -217,8 +217,9 @@ v0.1 implementation pass. Recorded for the historical record:
   Itanium-mangling-is-noexcept-invariant rule. See `libcxx/README.md`.
 - **Threading** → off. `_LIBCPP_HAS_THREADS 0` in the smoke test's
   `__config_site` override.
-- **`__cxa_throw`** → trap stub in `libcxx/src/cxa.cpp`. Documented in
-  `libcxx/README.md`. Real exception runtime is permanently out of
+- **`__cxa_throw`** → trap stub in `libcxx/src/cxa.cpp` (superseded:
+  the shim now ships no `__cxa_throw`, so a throw fails to link. See
+  `libcxx/README.md`). Real exception runtime is permanently out of
   scope for v0.x.
 
 ## References

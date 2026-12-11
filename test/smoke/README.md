@@ -9,20 +9,31 @@ linking against the three shim components, and getting both:
 
 is the signal that the shim is doing its job.
 
+It is built twice, at `-Os` like the other tests and at `-O0`
+(`smoke_O0_imports_check`, `smoke_O0_run`). At `-O0` libc++ keeps
+branches that `-Os` folds away, so a Debug consumer references more of
+the runtime: the sized aligned `operator delete`, and the
+`std::placeholders` globals behind `std::bind`. The `-O0` build also
+links `test/manifold-link/libcxx-extras.cpp`, compiled at `-O0`, which
+defines the placeholders, so it checks that file too.
+
 ## What this exercises
 
 `smoke.cpp` exercises the canonical STL path through real libc++
 headers:
 
-- `std::vector<int>` push_back / iteration → operator new[] (vector
-  growth), memcpy/memmove (relocation), operator delete[]
+- `std::vector<int>` push_back / iteration -> operator new (vector
+  growth), memcpy/memmove (relocation), sized operator delete
 - `std::unordered_map<int,int>` insert / iterate → `__next_prime`
   (libcxx/src/stubs.cpp), bucket allocation through operator new
 - Virtual class with virtual dtor through a base pointer ->
   vtables and virtual dispatch
-- `std::sqrt` + `std::sin` from `<cmath>` → libm
+- `std::sqrt` (the `f64.sqrt` instruction) and `std::fmod` from
+  `<cmath>` -> libm
+- `std::bind` with `std::placeholders::_1`, `_2` and `_3` -> the
+  placeholder globals at `-O0`
 
-Resulting wasm: **zero imports**, `run()` returns 109.
+Resulting wasm: **zero imports**, `run()` returns 114.
 
 ## How libc++'s headers are made to compile
 
@@ -62,10 +73,11 @@ This smoke makes the chain work via two mechanisms:
    `unordered_map` symbol that would otherwise require compiling
    libc++'s `hash.cpp`. Three further libc++ source TUs from
    pca006132's recipe (`bind.cpp`, `memory.cpp`, `new_helpers.cpp`)
-   are NOT stubbed; the smoke doesn't reach for them. Real consumers
-   using `std::bind` placeholders, `std::shared_ptr`, or `std::nothrow`
-   will surface new missing symbols and need to compile those TUs
-   themselves. See [`libcxx/README.md`](../../libcxx/README.md) for
+   are not in the shim's archives. The `-O0` smoke needs the
+   placeholders from `bind.cpp` and gets them from
+   `test/manifold-link/libcxx-extras.cpp`. Other consumers using
+   `std::bind` placeholders, `std::shared_ptr`, or `std::nothrow` will
+   surface new missing symbols and need that file or the libc++ TUs. See [`libcxx/README.md`](../../libcxx/README.md) for
    the per-symbol details.
 
 ## How it's wired
@@ -77,7 +89,9 @@ This smoke makes the chain work via two mechanisms:
    on the `-isystem` chain: `test/smoke/include` (our `__config_site`)
    → libc++ headers → `libm/include` → `libc/include`.
 2. Link the `.o` against the three shim archives via `wasm-ld
-   --no-entry --export=run`.
+   --no-entry --export=run`. The `-O0` build first compiles
+   `test/manifold-link/libcxx-extras.cpp` at `-O0` and links that
+   object too.
 3. `wasm-objdump -x -j Import` (via `check-imports.sh`) asserts the
    resulting `.wasm` has no Import section.
 4. `node run.mjs <wasm>` instantiates and calls `run()`, asserting the
@@ -90,9 +104,10 @@ sum(1..5)           = 15
 sum(1²..5²)         = 1 + 4 + 9 + 16 + 25 = 55
 Impl(7).compute()   = 7
 sqrt(1024.0)        = 32
-sin(0.0) * 1000     = 0
+fmod(8.0, 3.0)      = 2
+bind(f, _3, _1, _2)(1, 2, 8) = 8 - 1 - 2*2 = 3
 ─────────────────────────
-total               = 109
+total               = 114
 ```
 
 ## When this test fails

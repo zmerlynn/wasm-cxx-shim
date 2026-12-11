@@ -73,8 +73,9 @@ skill. Don't break them without an architectural conversation first.
 - **No threading.** No pthreads, no `_LIBCPP_HAS_NO_THREADS=0` paths,
   no thread-local storage, no atomics that imply a runtime. The
   consumer compiles with libc++'s `_LIBCPP_HAS_NO_THREADS` defined.
-- **No exception runtime.** Stub `__cxa_throw` as `__builtin_trap()`.
-  Consumers compile `-fno-exceptions`. Implicit STL throws
+- **No exception runtime.** No `__cxa_throw` at all: consumers compile
+  `-fno-exceptions`, so nothing references it, and a consumer that
+  throws gets a link error. Implicit STL throws
   (`std::bad_alloc`, etc.) become unrecoverable crashes — that's
   acceptable.
 - **MIT-license-compatible vendoring only.** Preserve the original
@@ -209,13 +210,15 @@ verified empirically via `c++filt` and via reading
 | Symbol | Itanium mangling | Namespace | Notes |
 |---|---|---|---|
 | `std::__1::__libcpp_verbose_abort(char const*, ...)` | `_ZNSt3__122__libcpp_verbose_abortEPKcz` | versioned (`std::__1::`) | `noexcept` does NOT affect mangling; our stub omits it for portability across LLVM 16-21 |
-| `std::exception::~exception()` (D2/D1/D0) | `_ZNSt9exceptionD2Ev` / `D1Ev` / `D0Ev` | **un**versioned (`std::`) | NOT `St3__19exception` — class lives outside the versioned namespace |
-| `vtable for std::exception` | `_ZTVSt9exception` | unversioned | emitted automatically by the TU defining `~exception()` out of line |
-| `typeinfo for std::exception` | `_ZTISt9exception` | unversioned | same |
+| `std::__1::__next_prime(unsigned long)` | `_ZNSt3__112__next_primeEm` | versioned (`std::__1::`) | hash-bucket sizing, `libcxx/src/stubs.cpp` |
+| `std::nothrow` | `_ZSt7nothrow` | **un**versioned (`std::`) | defined in `test/manifold-link/libcxx-extras.cpp` |
 
-**The unversioned-vs-versioned namespace distinction matters.** If you
-get `std::exception::~exception()` mangled as `_ZNSt3__19exception...`
-the link will fail and the error will be cryptic.
+**The unversioned-vs-versioned namespace distinction matters.** Most of
+libc++ lives in `std::__1::`, but a few names (`std::nothrow`,
+`std::exception`) stay in plain `std::`. Get it wrong and the link
+fails with a cryptic missing-symbol error. The shim ships no
+`std::exception` key functions: with `-fno-exceptions` nothing
+references them.
 
 ## dlmalloc cocktail (libc component)
 
@@ -268,7 +271,7 @@ dead-strip effective.
   import section (or only `__heap_base`).
 - `llvm-nm -u build/test/smoke/smoke.wasm` shows no undefined symbols.
 - `node test/smoke/run.mjs build/test/smoke/smoke.wasm` exits 0 and
-  prints the expected return value (`47` for the canonical smoke).
+  prints the expected return value (`114` for the canonical smoke).
 - All license headers in vendored files are intact (`grep -L 'Copyright' libc/src/dlmalloc/*.c` should be empty).
 - The CI matrix passes on at least one OS × LLVM-version combo before
   declaring a fix landed.

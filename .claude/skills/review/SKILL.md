@@ -110,38 +110,27 @@ have version drift across LLVM releases. Verify:
   (`<__verbose_abort>`), or the compiler will emit a noexcept-mismatch
   warning on LLVM 20+. If you see `#include <__verbose_abort>` in any
   libcxx stub TU, it's a **warning**.
-- **`std::exception::~exception()`** lives in the **unversioned**
-  namespace (plain `std::`, not `std::__1::`). Mangled
-  `_ZNSt9exceptionD2Ev` / `D1Ev` / `D0Ev`. If the mangling shows
-  `_ZNSt3__19exception...`, the stub is in the wrong namespace —
-  **error**, link will fail in confusing ways. Confirm by running
-  `llvm-nm build/libcxx/libwasm-cxx-shim-libcxx.a | grep exception`
-  and checking the symbols.
-- **vtable + typeinfo emission.** The Itanium "key function" rule says
-  the TU defining `~exception()` out of line emits the vtable
-  (`_ZTVSt9exception`) and typeinfo (`_ZTISt9exception`,
-  `_ZTSSt9exception`) automatically. Verify they appear in the
-  `.a`. If the stub TU is compiled `-fno-rtti` and the consumer also
-  uses `-fno-rtti`, the typeinfo can be elided — that's fine. But if
-  the consumer might use RTTI, the typeinfo must be present.
-- **No `#include <exception>` in the libcxx stub that defines
-  `std::exception::~exception()`.** Local re-declaration of the class
-  is the documented strategy (CLAUDE.md). `#include`-ing the libc++
-  header would re-declare the class with attribute conflicts.
+- **No `std::exception` key functions, no `__cxa_throw`.** With
+  `-fno-exceptions` nothing references them, and a consumer that throws
+  gets a link error by design. A PR that adds them back needs a named
+  consumer and a CLAUDE.md update. Names that stay in plain `std::`
+  (`std::nothrow`, and `std::exception` if it ever returns) must not be
+  mangled into `std::__1::`.
 - **`__cxa_atexit` returns 0.** It's a "registered, will run"
   acknowledgement. We never actually run the registered destructors
   (no process exit on wasm). Returning non-zero on failure is fine
   but should never happen in practice.
-- **`__cxa_pure_virtual` and `__cxa_throw` use `__builtin_trap()`.**
+- **`__cxa_pure_virtual` uses `__builtin_trap()`.**
   Not `abort()` — `abort()` would surface as another import. Trap is
   in-wasm.
 - **`__dso_handle` exported as `void*`** (referenced by `__cxa_atexit`
   call sites). Not a function. If a stub defines it as a function, the
   consumer's reference will produce a type-mismatch link error.
-- **All seven `operator new`/`operator delete` variants present:**
-  4 new (default, array, align_val, nothrow) + 3 delete (default,
-  array, align_val). Missing align_val variants are common — verify by
-  `llvm-nm libcxx.a | grep -E 'Znw|Znam|Zdl|Zda'`.
+- **The `operator new`/`operator delete` variants manifold references
+  are present:** 3 new (default, align_val, nothrow) + 4 delete
+  (default, sized, align_val, sized align_val). No array forms. The
+  sized align_val delete is referenced only at -O0, which smoke_O0
+  covers. Verify by `llvm-nm libcxx.a | grep -E 'Znw|Zdl'`.
 - **`operator new(size_t, std::align_val_t)` actually uses
   `aligned_alloc`**, not plain `malloc`. Calling plain malloc with
   `__builtin_alloca`-style alignment ignores the align request and is
@@ -159,9 +148,9 @@ have version drift across LLVM releases. Verify:
   `__builtin_trap()` directly.
 - **Static destructor order is "never runs."** Document in
   `libcxx/README.md` if not already.
-- **Exception runtime is a trap.** Any change that promotes
-  `__cxa_throw` to a real implementation is a major scope change
-  and needs a CLAUDE.md update.
+- **No exception runtime.** No `__cxa_throw` is shipped, so a throw
+  fails to link. Adding one, trap or real, is a scope change and needs
+  a CLAUDE.md update.
 
 ### 4. Vendored source hygiene
 
@@ -465,7 +454,7 @@ For any change touching `libc/src/dlmalloc/malloc.c`,
   `extern "C"` on `__cxa_atexit` is a **error**: the symbol gets
   C++-mangled and the linker can't find it.
 - **`[[noreturn]]` (or `_Noreturn` in C) on every function that
-  doesn't return.** `__cxa_pure_virtual`, `__cxa_throw`,
+  doesn't return.** `__cxa_pure_virtual`,
   `__libcpp_verbose_abort`, `operator new` (when it aborts on null).
 - **Header file presence.** Hand-written `.cpp` files don't need
   matching `.h`s; this is a static lib of standalone definitions. A

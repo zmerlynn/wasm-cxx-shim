@@ -116,13 +116,14 @@ What it took to get green:
    that the main libcxx component intentionally doesn't ship:
    `std::nothrow`, `std::__1::__shared_count::~__shared_count`,
    `std::__1::__shared_weak_count::~__shared_weak_count` /
-   `__release_weak` / `lock` / `__get_deleter`, `bad_weak_ptr` key
-   functions, and an adapted port of `std::pmr` (`get_default_resource`
+   `__release_weak` / `lock` / `__get_deleter`, the
+   `std::placeholders` globals (`_1` to `_3`, which `std::bind`
+   references at -O0), and an adapted port of `std::pmr` (`get_default_resource`
    and friends, plus an `unsynchronized_pool_resource` that serves every
    request from its adhoc pool; `synchronized_pool_resource` and
    `monotonic_buffer_resource` are not provided and fail to link).
-   Scoped to this test, NOT part of the
-   main libcxx component (which stays insulated from `<memory>` /
+   Compiled by this test (and linked by `test/manifold-tests`) and by
+   the -O0 smoke test, NOT part of the main libcxx component (which stays insulated from `<memory>` /
    `<new>` includes for libc++ version-drift safety).
 6. **Clipper2 utilities/tests/examples disabled** (3.x pins) via
    `CLIPPER2_TESTS=OFF`, `CLIPPER2_UTILS=OFF`, `CLIPPER2_EXAMPLES=OFF`

@@ -61,6 +61,16 @@ the pin manifold3d-sys builds.
   same module, and checks that no allocation overlaps the foreign
   pages, that their contents survive, and that the heap keeps growing
   above them. The libc README says why that works and what it costs.
+- `smoke_O0_imports_check` / `smoke_O0_run`: the smoke test also builds
+  at `-O0`, linking `test/manifold-link/libcxx-extras.cpp` compiled at
+  `-O0`. libc++ keeps branches there that `-Os` folds away, so a Debug
+  consumer references more of the runtime. `smoke.cpp` gains a
+  `std::bind` over `_1`, `_2` and `_3` (expected total 114) and calls
+  `sqrt` and `fmod` on volatile arguments, so neither folds to a
+  constant.
+- `test/manifold-link/libcxx-extras.cpp`: `std::placeholders::_1` to
+  `_3`. A Debug build of manifold's C bindings references them through
+  `std::bind`.
 - `negative_link_compile_failure_fails`: `expect-link-failure.sh` must
   fail, and say so, when its source does not compile.
 - `libm-check`: `expm1` cases, and tanh's branch below `0x1p-1022`.
@@ -107,6 +117,20 @@ the pin manifold3d-sys builds.
   manifold-tests budgets stay.
 - `harness_self_test_imports_check`, which checked the same libc and
   harness archives as `libm_check_imports_check`.
+- `libcxx`: `__cxa_throw`, `__cxa_throw_bad_array_new_length`,
+  `std::exception`'s key functions (`exception.cpp`, with
+  `std::bad_exception`), `operator new[]` and every `operator delete[]`.
+  Nothing in manifold, its C bindings or tests, at the default pin or
+  v4.0.0, in Release or Debug, references them. With `-fno-exceptions`
+  libc++'s throw helpers call `__libcpp_verbose_abort`. **A consumer
+  that throws now fails to link instead of trapping at run time.**
+- `test/manifold-link/libcxx-extras.cpp`: `std::bad_weak_ptr`'s key
+  functions and `std::__throw_bad_alloc`. Nothing references them, and
+  `bad_weak_ptr`'s destructor was the only reference to
+  `std::exception`'s. A consumer's own copy of the old file still
+  links, since nothing uses `bad_weak_ptr` and wasm-ld drops its
+  destructor with the now-undefined `std::exception::~exception()`
+  reference. Drop them when re-syncing the copy.
 - `test/smoke/include/__assertion_handler`. With hardening mode NONE no
   assertion reaches a handler, and libc++ ships its own header.
 - `test/manifold-link/include/memory` keeps only `atomic_load` and
