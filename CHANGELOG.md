@@ -102,6 +102,16 @@ the pin manifold3d-sys builds.
   manifold-tests budgets stay.
 - `harness_self_test_imports_check`, which checked the same libc and
   harness archives as `libm_check_imports_check`.
+- `test/smoke/include/__assertion_handler`. With hardening mode NONE no
+  assertion reaches a handler, and libc++ ships its own header.
+- `test/manifold-link/include/memory` keeps only `atomic_load` and
+  `atomic_store` for `shared_ptr`, the two manifold calls. The
+  `_explicit`, exchange, compare-exchange and `is_lock_free` stubs had
+  no caller.
+- `test/manifold-link/libcxx-extras.cpp`: `std::align` and
+  `std::__throw_system_error`. Neither is referenced by manifold at the
+  default pin or v4.0.0, in Release or Debug. manifold uses no
+  `unique_lock`.
 
 ### Fixed
 

@@ -115,5 +115,3 @@ total               = 109
 - `check-imports.sh` — wasm-objdump-based imports-empty check
 - `include/__config_site` — pca006132-derived libc++ site config
   (LLVM 20+ format), wired in via `-isystem`
-- `include/__assertion_handler` — libc++ hardening assertion handler
-  override (routes hardening assertions to `__builtin_trap`)

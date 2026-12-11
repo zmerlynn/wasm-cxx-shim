@@ -63,16 +63,16 @@ Each addresses a header path that libc++ gates behind
 0), but which manifold's source still references unconditionally.
 With threads off, the stubbed operations are trivially correct.
 
-- `include/mutex` — no-op `std::mutex` / `std::recursive_mutex` /
-  `std::lock_guard` / `std::scoped_lock` / `std::unique_lock`.
+- `include/mutex` - no-op `std::mutex` / `std::recursive_mutex` /
+  `std::scoped_lock`. `std::lock_guard` and `std::unique_lock` come
+  from libc++'s own `<__mutex/*.h>` headers (see item 4 below).
   Referenced by manifold's `utils.h` and `impl.h`. Stub locks are
   no-ops (single-threaded code can't race).
-- `include/memory` — `#include_next <memory>` plus stubs for the
-  `std::atomic_load/store/exchange/is_lock_free(shared_ptr*)` free
-  function family. Used by manifold v3.5.0+ for the
-  `ExecutionContext` attached to `Manifold` via
-  `std::shared_ptr<ExecutionContext> ctx_`. Stub versions are
-  no-op-with-direct-copy.
+- `include/memory` - `#include_next <memory>` plus stubs for
+  `std::atomic_load` and `std::atomic_store` on `shared_ptr`, the two
+  that manifold's `AtomicLoadShared` / `AtomicStoreShared`
+  (`src/atomic_compat.h`) call for its execution context. Stub
+  versions are a plain copy.
 
 Upstream-friendly fix for both: a `MANIFOLD_NO_THREADS` build flag
 that gates the mutex/atomic-shared_ptr usage out. Until that lands,
@@ -117,9 +117,7 @@ What it took to get green:
    `std::nothrow`, `std::__1::__shared_count::~__shared_count`,
    `std::__1::__shared_weak_count::~__shared_weak_count` /
    `__release_weak` / `lock` / `__get_deleter`, `bad_weak_ptr` key
-   functions, `std::align`,
-   `std::__throw_system_error` as a trap (reachable from `unique_lock`
-   misuse), and an adapted port of `std::pmr` (`get_default_resource`
+   functions, and an adapted port of `std::pmr` (`get_default_resource`
    and friends, plus an `unsynchronized_pool_resource` that serves every
    request from its adhoc pool; `synchronized_pool_resource` and
    `monotonic_buffer_resource` are not provided and fail to link).

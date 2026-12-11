@@ -7,8 +7,6 @@
 //   * std::nothrow global, std::__throw_bad_alloc (from libc++'s
 //     src/new_helpers.cpp)
 //   * std::bad_weak_ptr key functions
-//   * std::align helper
-//   * std::__throw_system_error (trap)
 //   * std::pmr default resources and unsynchronized_pool_resource
 //     (adapted from libc++'s src/memory_resource.cpp; see below)
 //
@@ -83,23 +81,6 @@ const void* __shared_weak_count::__get_deleter(const type_info&) const noexcept 
     return nullptr;
 }
 
-// std::align (rare-use helper, vendored from upstream verbatim)
-void* align(size_t alignment, size_t size, void*& ptr, size_t& space) {
-    void* r = nullptr;
-    if (size <= space) {
-        char* p1 = static_cast<char*>(ptr);
-        char* p2 = reinterpret_cast<char*>(
-            reinterpret_cast<__UINTPTR_TYPE__>(p1 + (alignment - 1)) & -alignment);
-        size_t d = static_cast<size_t>(p2 - p1);
-        if (d <= space - size) {
-            r = p2;
-            ptr = r;
-            space -= d;
-        }
-    }
-    return r;
-}
-
 // std::__hash_memory — libc++'s out-of-line memory hash, used by every
 // hash-container instantiation (unordered_map, unordered_set, ...).
 // Under LLVM 20 the symbol was elsewhere or inlined; LLVM 21 makes it
@@ -137,18 +118,6 @@ _LIBCPP_EXPORTED_FROM_ABI size_t __hash_memory(_LIBCPP_NOESCAPE const void* key,
     }
     return h;
 }
-
-}}  // namespace std::__1
-
-// ---- std::__throw_system_error (stand-in for system_error.cpp) ----
-//
-// libc++'s <__mutex/unique_lock.h>, which the <mutex> stub reuses, calls
-// this on misuse (locking a unique_lock with no mutex, unlocking one it
-// does not own). There is no exception runtime, so trap, the same as
-// __throw_bad_alloc above.
-namespace std { inline namespace __1 {
-
-[[noreturn]] void __throw_system_error(int, const char*) { __builtin_trap(); }
 
 }}  // namespace std::__1
 
