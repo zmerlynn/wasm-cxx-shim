@@ -56,6 +56,11 @@ the pin manifold3d-sys builds.
   shim's own tests, no manifold needed.
 - `harness_zero_tests_fails`: `run.mjs` must reject a wasm that links
   the harness but registers no tests.
+- `malloc-check`: grows linear memory behind malloc's back between
+  mallocs and reallocs, the way Rust's `System` allocator does in the
+  same module, and checks that no allocation overlaps the foreign
+  pages, that their contents survive, and that the heap keeps growing
+  above them. The libc README says why that works and what it costs.
 - `negative_link_compile_failure_fails`: `expect-link-failure.sh` must
   fail, and say so, when its source does not compile.
 - `libm-check`: `expm1` cases, and tanh's branch below `0x1p-1022`.
@@ -132,6 +137,8 @@ the pin manifold3d-sys builds.
   libc++) instead of moving branches. `malloc.c` and the musl sources
   are described as wasi-libc's copies, and `math.h` as carrying a
   wasi-libc block that upstream musl lacks.
+- `sbrk.c` said a negative increment is never called. dlmalloc's
+  `sys_alloc` calls it to give back a partial segment, and it traps.
 - `expect-link-failure.sh` exited 0 when its source failed to compile,
   so a typo or header drift passed `negative_link_unimplemented`
   without the link ever running.

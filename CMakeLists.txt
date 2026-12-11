@@ -99,8 +99,8 @@ if(WASM_CXX_SHIM_BUILD_TESTS OR WASM_CXX_SHIM_BUILD_MANIFOLD_LINK)
             "Set WASM_CXX_SHIM_LIBCXX_HEADERS to the directory that holds <vector>.")
     endif()
     message(STATUS "wasm-cxx-shim tests: libc++ headers at ${WASM_CXX_SHIM_LIBCXX_HEADERS}")
-    # The test harness, which libm-check and manifold-tests link, and
-    # its own self-tests.
+    # The test harness, which libm-check, malloc-check and manifold-tests
+    # link, and its own self-tests.
     add_subdirectory(tools/wasm-test-harness)
 endif()
 
@@ -108,6 +108,7 @@ if(WASM_CXX_SHIM_BUILD_TESTS)
     add_subdirectory(test/smoke)
     add_subdirectory(test/consumer)
     add_subdirectory(test/libm-check)
+    add_subdirectory(test/malloc-check)
     add_subdirectory(test/negative-link)
 endif()
 

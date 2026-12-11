@@ -43,8 +43,14 @@ before making meaningful changes.
 │   └── src/                 4 hand-written .cpp files (~150 lines total)
 ├── test/
 │   ├── smoke/               vector + unordered_map + virtual dtor smoke test
-│   └── consumer/            external find_package consumer test
-├── scripts/                 reproducible vendoring helpers
+│   ├── consumer/            external find_package consumer test
+│   ├── libm-check/          libm correctness probes
+│   ├── malloc-check/        malloc with foreign memory.grow in between
+│   ├── negative-link/       out-of-scope libc calls must fail to link
+│   ├── manifold-link/       manifold C API probe (opt-in)
+│   └── manifold-tests/      slice of manifold's gtest suite (opt-in)
+├── tools/wasm-test-harness/ test registry + runner, gtest adapter
+├── scripts/                 vendoring helpers
 └── .github/workflows/       CI
 ```
 
