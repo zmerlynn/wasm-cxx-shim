@@ -16,8 +16,8 @@ add_library(wasm-cxx-shim-test-harness STATIC
     src/harness.c
 )
 
-target_include_directories(wasm-cxx-shim-test-harness PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+target_include_directories(wasm-cxx-shim-test-harness PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 target_compile_options(wasm-cxx-shim-test-harness PRIVATE

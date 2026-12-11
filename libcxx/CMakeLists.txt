@@ -18,7 +18,7 @@ set(WASM_CXX_SHIM_LIBCXX_SOURCES
     src/operator_new_delete.cpp    # 4 operator new + 3 operator delete
     src/verbose_abort.cpp          # std::__1::__libcpp_verbose_abort
     src/exception.cpp              # std::exception::~exception() + key fns
-    src/stubs.cpp                  # placeholder for follow-on adds
+    src/stubs.cpp                  # std::__next_prime for unordered containers
 )
 
 add_library(wasm-cxx-shim-libcxx STATIC ${WASM_CXX_SHIM_LIBCXX_SOURCES})

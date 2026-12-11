@@ -79,6 +79,12 @@ the pin manifold3d-sys builds.
 - `scripts/fetch-libm-sources.sh` finds the shim root from its own
   location instead of `git rev-parse`, so it works outside a git
   checkout.
+- Configuring with tests on and one of `WASM_CXX_SHIM_BUILD_LIBC`,
+  `_LIBM` or `_LIBCXX` off failed with generator-expression errors from
+  the test directories. It now stops with a message saying the tests
+  need all three components.
+- `__config_site` called hardening mode 2 "extensive". In LLVM 20 and
+  21 it is `_LIBCPP_HARDENING_MODE_NONE`, libc++'s default.
 - `test/manifold-tests` docs no longer say manifold vendors GoogleTest,
   and give current reasons for skipping `manifold_test.cpp` and
   `context_test.cpp`.

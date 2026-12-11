@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fetch-libm-sources.sh — reproducibly vendor musl libm into libm/src/.
+# fetch-libm-sources.sh - fetch musl libm sources into libm/ at a pinned commit.
 #
 # Pulls from WebAssembly/wasi-libc's musl tree (NOT upstream musl). The
 # wasi-libc tree carries the wasm-specific tweaks already applied, most
@@ -8,8 +8,9 @@
 #
 # Run from anywhere. It finds the shim root from the script's location.
 #
-# Defaults to the wasi-libc commit the tree was last vendored from, so a
-# re-run reproduces the same bytes. To move to a newer snapshot on
+# Defaults to the wasi-libc commit the tree was last vendored from. A
+# re-run reproduces the .c files byte for byte, but not six headers (see
+# the note below), so check `git diff` afterwards. To move to a newer snapshot on
 # purpose, set WASI_LIBC_REF=<sha-or-tag> and update the pin here and in
 # libm/README.md. Note: six headers under libm/ carry provenance comments
 # added after fetching; this script rewrites them without those comments,

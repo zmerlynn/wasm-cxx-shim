@@ -7,7 +7,7 @@ linking against the three shim components, and getting both:
 - a successful `run()` returning the expected integer
   (`smoke_run`)
 
-is the v0.1 acceptance signal that the shim is doing its job.
+is the signal that the shim is doing its job.
 
 ## What this exercises
 

@@ -27,7 +27,7 @@ demand.
 By demand:
 - Single-precision (`sinf`, `cosf`, `powf`, etc.) — most wasm consumers
   use double internally; add when a consumer reports needing them.
-- `<complex.h>` — out of scope for v0.1.
+- `<complex.h>` - out of scope.
 - Long-double variants (`*l`) — wasm32 has no `long double` distinct
   from `double`.
 - Other hyperbolic functions, error functions, gamma - add by demand.
@@ -76,10 +76,12 @@ Vendored layout:
 - `src/internal/features.h` — from `musl/src/include/features.h`
   (overrides public `<features.h>` with `hidden`/`weak`/`weak_alias`
   macros that musl libm sources rely on)
-- `include/math.h`, `include/features.h` — from `musl/include/`,
-  the public chain consumers see
+- `include/math.h` - from `musl/include/`, the public header
+  consumers see
 
 Hand-written:
+- `include/features.h` - must match `libc/include/features.h`
+  byte for byte (see `scripts/fetch-libm-sources.sh`).
 - `src/internal/endian.h` — 5-line shim. Wasm is little-endian per
   WebAssembly Core Spec §2.1.4. Duplicated from `libc/include/endian.h`
   on purpose (libm is independently buildable; can't pull from libc).

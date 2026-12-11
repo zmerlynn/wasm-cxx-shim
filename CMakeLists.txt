@@ -49,6 +49,14 @@ option(WASM_CXX_SHIM_BUILD_TESTS  "Build the smoke tests"      OFF)
 option(WASM_CXX_SHIM_BUILD_MANIFOLD_LINK
        "Build the upstream-manifold link test (Phase 7 precursor)" OFF)
 
+# The tests link all three archives, so they need all three components.
+if((WASM_CXX_SHIM_BUILD_TESTS OR WASM_CXX_SHIM_BUILD_MANIFOLD_LINK) AND
+   NOT (WASM_CXX_SHIM_BUILD_LIBC AND WASM_CXX_SHIM_BUILD_LIBM AND WASM_CXX_SHIM_BUILD_LIBCXX))
+    message(FATAL_ERROR
+        "WASM_CXX_SHIM_BUILD_TESTS and WASM_CXX_SHIM_BUILD_MANIFOLD_LINK need "
+        "all of WASM_CXX_SHIM_BUILD_LIBC, _LIBM and _LIBCXX on.")
+endif()
+
 # Install-path conventions (CMAKE_INSTALL_LIBDIR, CMAKE_INSTALL_INCLUDEDIR,
 # CMAKE_INSTALL_DATADIR). Included BEFORE add_subdirectory so the
 # per-component install rules can use the variables.

@@ -52,7 +52,7 @@ runtime symbols are explicitly *not* in scope.
 
 ## Symbols NOT provided
 
-By demand only. Not in scope for v0.1:
+By demand only. Not in scope:
 
 - `posix_memalign`, `malloc_usable_size` — add when a consumer needs them.
 - `errno` global, `errno.h` macros — dlmalloc is configured with

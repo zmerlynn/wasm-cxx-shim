@@ -1,10 +1,9 @@
 # test/manifold-link — link upstream manifold against the shim
 
-Phase 7-precursor (B1 in the planning shorthand): prove that the
-elalish/manifold C++ library builds + links against the shim with
-zero unexpected wasm imports. **Not** a "manifold tests run on wasm"
-test — that's B2, which would also need GoogleTest on wasm and is
-out of v0.1.x scope.
+Prove that the elalish/manifold C++ library builds + links against
+the shim with zero unexpected wasm imports, and that a C program
+calling manifold's C API runs under Node. manifold's own GoogleTest
+suite runs in [`test/manifold-tests/`](../manifold-tests/).
 
 ## What this exercises
 

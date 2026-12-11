@@ -483,7 +483,7 @@ For any change touching `libc/src/dlmalloc/malloc.c`,
 
 ### 10. CI & reproducibility
 
-- **CI matrix covers the supported LLVM range** (18-21 at v0.1)
+- **CI matrix covers the supported LLVM range** (20-21 today)
   on both `ubuntu-latest` and `macos-latest`. Single-OS or
   single-version coverage is a **warning**.
 - **CI installs LLVM from a documented source.** apt's

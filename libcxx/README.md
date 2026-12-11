@@ -34,8 +34,8 @@ C++ runtime support (libc++ territory):
 
 ## Symbols NOT provided (and why)
 
-- A real `__cxa_throw` with stack unwinding. Out of scope; v0.x policy
-  per `docs/context.md`. Consumers compile `-fno-exceptions` so explicit
+- A real `__cxa_throw` with stack unwinding. Out of scope (see
+  [`docs/context.md`](../docs/context.md)). Consumers compile `-fno-exceptions` so explicit
   `throw expr;` paths are stripped at compile time. Implicit STL throws
   (`std::vector::resize` → `std::bad_alloc`, etc.) become unrecoverable
   traps — acceptable on wasm.
@@ -73,7 +73,7 @@ type) will surface new missing symbols at link time and either:
    single global), worse for the shared_ptr atomics (real
    functionality).
 
-This trade-off is deliberate for v0.1 to avoid making the shim's smoke
+This trade-off is deliberate, to avoid making the shim's smoke
 build depend on a 100+ MB llvm-project checkout. See `docs/plan.md`
 Phase 4b decision log.
 
@@ -140,7 +140,7 @@ indicate programming errors that should crash.
 
 If a future consumer needs a real exception runtime, that's a
 meaningfully larger project (port libc++abi's unwind machinery to wasm)
-and is explicit out-of-scope for v0.x.
+and is explicitly out of scope.
 
 ## Replacing this component
 

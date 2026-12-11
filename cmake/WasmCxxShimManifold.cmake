@@ -5,11 +5,12 @@
 # high-change-rate parts of the integration cocktail (FetchContent
 # pin, manifold's CMake options) that drift fast across manifold
 # versions. Lower-change-rate parts
-# (the libc++ `__config_site` override, the `<mutex>` stub header,
-# and `libcxx-extras.cpp`) stay scoped under the shim's
-# `test/manifold-link/` for libc++-source-drift insulation reasons
-# documented in CLAUDE.md; the consumer copies those files into
-# their own tree (or rolls equivalents).
+# (the libc++ `__config_site` override in `test/smoke/include/`, and
+# the `<mutex>` and `<memory>` stubs and `libcxx-extras.cpp` in
+# `test/manifold-link/`) stay in the shim's test tree for
+# libc++-source-drift insulation reasons documented in CLAUDE.md. The
+# consumer copies those files into their own tree (or rolls
+# equivalents).
 #
 # Loaded automatically by `find_package(wasm-cxx-shim)`. Source-tree
 # consumers (`add_subdirectory(wasm-cxx-shim)`) can include explicitly:
