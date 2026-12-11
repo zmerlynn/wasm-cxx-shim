@@ -41,8 +41,14 @@ cannot do what their names say here:
   log buffer, runner that walks the registry and reports counts via
   the `wcs_run_tests` export.
 - Node ESM runner at `tools/wasm-test-harness/run.mjs` that loads the
-  wasm, calls `wcs_run_tests()`, prints the captured log, exits with
-  the failure count.
+  wasm, calls `wcs_run_tests()`, prints the captured log, and exits
+  nonzero if any test failed or none ran.
+- The adapter itself is checked without manifold, in the shim's own
+  tests: `tools/wasm-test-harness/test/gtest_adapter_check.cpp` gives
+  each macro a `PassAdapter` test that must pass and a `FailAdapter`
+  test that must fail (`run.mjs --expect-fail-suite=FailAdapter`,
+  checked by name), so a macro that stops failing on bad input, or is
+  inverted, is caught.
 
 ## How it's wired
 

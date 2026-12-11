@@ -11,22 +11,8 @@
 # Verifies the resulting .wasm has zero imports and produces the
 # expected return value when run under Node.
 
-# Locate libc++ headers from the chosen clang's install. Standard layout:
-#   ${clang_dir}/../include/c++/v1/
-get_filename_component(_clang_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
-get_filename_component(_llvm_root "${_clang_dir}" DIRECTORY)
-set(_libcxx_headers "${_llvm_root}/include/c++/v1")
-if(WASM_CXX_SHIM_LIBCXX_HEADERS)
-    set(_libcxx_headers "${WASM_CXX_SHIM_LIBCXX_HEADERS}")
-endif()
-if(NOT EXISTS "${_libcxx_headers}/vector")
-    message(FATAL_ERROR
-        "Could not find libc++ headers near ${CMAKE_CXX_COMPILER}.\n"
-        "Looked at: ${_libcxx_headers}\n"
-        "Set WASM_CXX_SHIM_LIBCXX_HEADERS in the cmake cache to override.")
-endif()
-message(STATUS "smoke test: libc++ headers at ${_libcxx_headers}")
-
+# libc++ headers: WASM_CXX_SHIM_LIBCXX_HEADERS, set by the top-level
+# CMakeLists.
 set(_smoke_obj  "${CMAKE_CURRENT_BINARY_DIR}/smoke.cpp.obj")
 set(_smoke_wasm "${CMAKE_CURRENT_BINARY_DIR}/smoke.wasm")
 
@@ -48,14 +34,14 @@ add_custom_command(
         #   libc public headers            →  <stdio.h>, <stdlib.h>,
         #                                     <wchar.h>, <string.h>, etc.
         -isystem ${CMAKE_CURRENT_SOURCE_DIR}/include
-        -isystem ${_libcxx_headers}
+        -isystem ${WASM_CXX_SHIM_LIBCXX_HEADERS}
         -isystem ${CMAKE_SOURCE_DIR}/libm/include
         -isystem ${CMAKE_SOURCE_DIR}/libc/include
         -c ${CMAKE_CURRENT_SOURCE_DIR}/smoke.cpp
         -o ${_smoke_obj}
+        -MD -MF ${_smoke_obj}.d
+    DEPFILE ${_smoke_obj}.d
     DEPENDS smoke.cpp
-            include/__config_site
-            include/__assertion_handler
     COMMENT "smoke: compiling smoke.cpp for wasm32-unknown-unknown"
     VERBATIM
 )
@@ -88,13 +74,6 @@ add_test(NAME smoke_imports_check
     COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/check-imports.sh
         ${WASM_OBJDUMP_EXECUTABLE}
         ${_smoke_wasm}
-)
-
-# Size budget. Current: ~13.5 KB; budget 20 KB to absorb minor growth.
-add_test(NAME smoke_size_budget
-    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/check-size.sh
-        ${_smoke_wasm}
-        20480
 )
 
 add_test(NAME smoke_run

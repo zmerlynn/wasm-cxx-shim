@@ -86,17 +86,16 @@ symbols**. Verify, for each changed component:
 - **Smoke test export is `run`** (or whatever the CMake target
   declares); no accidental extra exports unless the smoke test asks
   for them via `--export`. Run `wasm-objdump -j Export` to verify.
-- **Every new wasm artifact has both `*_imports_check` and
-  `*_size_budget` ctest entries.** Pattern is established across
-  smoke, libm-check, harness self-test, manifold-link, and
-  manifold-tests (since PR #7). A PR adding a new wasm without
-  *both* assertions is a finding — the imports-check protects the
-  headline "no unexpected imports" property; the size budget
-  provides early warning of accidental code-bloat regressions
-  (e.g., a new libcxx-extras addition pulling in a stray
-  dependency). Reuse `test/smoke/check-imports.sh` and
-  `test/smoke/check-size.sh`; budgets are hand-tuned to current
-  size + ~15-50% margin.
+- **Every wasm that links the shim archives has an
+  `*_imports_check` ctest entry, or shares its link cocktail with one
+  that does** (the harness self-test and gtest adapter check link the
+  same harness and libc as libm-check). The imports-check protects the
+  headline "no unexpected imports" property. Size budgets
+  (`*_size_budget`, via `test/smoke/check-size.sh`) sit only on the
+  wasms that measure something a consumer ships: the manifold-link
+  probe and manifold-tests at the pinned manifold. Test programs such
+  as smoke and libm-check have none, since their size tracks the test
+  source, not the shim.
 
 ### 2. C++ ABI correctness (libcxx component)
 

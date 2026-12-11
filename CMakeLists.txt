@@ -84,11 +84,23 @@ if(WASM_CXX_SHIM_BUILD_TESTS OR WASM_CXX_SHIM_BUILD_MANIFOLD_LINK)
     # instead of quietly dropping the tests that need it.
     find_program(NODE_EXECUTABLE NAMES node nodejs REQUIRED)
     find_program(WASM_OBJDUMP_EXECUTABLE wasm-objdump REQUIRED)
-endif()
-
-# Test harness lives under tools/ — built when tests are on, since
-# manifold-tests (and any future consumer test integration) link against it.
-if(WASM_CXX_SHIM_BUILD_TESTS OR WASM_CXX_SHIM_BUILD_MANIFOLD_LINK)
+    # libc++ headers from the chosen clang's install
+    # (${clang_dir}/../include/c++/v1), unless WASM_CXX_SHIM_LIBCXX_HEADERS
+    # names another directory. Every test compile uses this one path.
+    if(NOT WASM_CXX_SHIM_LIBCXX_HEADERS)
+        get_filename_component(_clang_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
+        get_filename_component(_llvm_root "${_clang_dir}" DIRECTORY)
+        set(WASM_CXX_SHIM_LIBCXX_HEADERS "${_llvm_root}/include/c++/v1")
+    endif()
+    if(NOT EXISTS "${WASM_CXX_SHIM_LIBCXX_HEADERS}/vector")
+        message(FATAL_ERROR
+            "Could not find libc++ headers near ${CMAKE_CXX_COMPILER}.\n"
+            "Looked at: ${WASM_CXX_SHIM_LIBCXX_HEADERS}\n"
+            "Set WASM_CXX_SHIM_LIBCXX_HEADERS to the directory that holds <vector>.")
+    endif()
+    message(STATUS "wasm-cxx-shim tests: libc++ headers at ${WASM_CXX_SHIM_LIBCXX_HEADERS}")
+    # The test harness, which libm-check and manifold-tests link, and
+    # its own self-tests.
     add_subdirectory(tools/wasm-test-harness)
 endif()
 

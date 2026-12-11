@@ -16,10 +16,11 @@ the failure modes the no-imports check doesn't:
 - A function silently disappears from the archive (the test
   wouldn't link, surfacing the loss).
 
-Coverage: 26 tests (one or more per function), exercising the 30
-public libm symbols — sqrt, fabs, sin, cos, tan, asin, acos, atan,
-atan2, exp, log, log10, log2, pow, hypot, fma, fmax, fmin, ceil,
-floor, trunc, round, copysign, fmod, frexp, ldexp, nextafter, scalbn, ilogb, remquo.
+Coverage: 28 tests (one or more per function), exercising the 32
+public libm symbols - sqrt, fabs, sin, cos, tan, tanh, asin, acos,
+atan, atan2, exp, expm1, log, log10, log2, pow, hypot, fma, fmax,
+fmin, ceil, floor, trunc, round, copysign, fmod, frexp, ldexp,
+nextafter, scalbn, ilogb, remquo.
 
 ## Tolerances
 
@@ -60,16 +61,15 @@ primitives.
 
 - `libm_check.cpp` — the test source (C++, WCS_TEST registry).
 - `CMakeLists.txt` — compile + link + ctest entries
-  (`libm_check_imports_check`, `libm_check_size_budget`,
-  `libm_check_run`).
+  (`libm_check_imports_check`, `libm_check_run`).
 
 ## Expected output
 
 ```
 wasm-test-harness: starting...
-[   1/  27] LibM.sqrt ... ok
-[   2/  27] LibM.fabs ... ok
+[   1/  28] LibM.sqrt ... ok
+[   2/  28] LibM.fabs ... ok
 ...
-[  27/  27] LibM.remquo ... ok
-wasm-test-harness: 27 passed, 0 failed, 27 total
+[  28/  28] LibM.remquo ... ok
+wasm-test-harness: 28 passed, 0 failed, 28 total
 ```

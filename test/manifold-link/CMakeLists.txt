@@ -22,14 +22,9 @@
 # directly from the source tree.)
 include(${CMAKE_SOURCE_DIR}/cmake/WasmCxxShimManifold.cmake)
 
-# Reuse the smoke test's libc++ header detection.
-get_filename_component(_clang_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
-get_filename_component(_llvm_root "${_clang_dir}" DIRECTORY)
-set(_libcxx_headers_for_manifold "${_llvm_root}/include/c++/v1")
-if(NOT EXISTS "${_libcxx_headers_for_manifold}/vector")
-    message(FATAL_ERROR
-        "manifold-link: libc++ headers not found at ${_libcxx_headers_for_manifold}.")
-endif()
+# libc++ headers: WASM_CXX_SHIM_LIBCXX_HEADERS, set by the top-level
+# CMakeLists.
+set(_libcxx_headers_for_manifold "${WASM_CXX_SHIM_LIBCXX_HEADERS}")
 
 # `-isystem` chain — caller responsibility per the helper's docstring.
 # Each `-isystem PATH` pair MUST be wrapped in `SHELL:` or CMake's
@@ -71,6 +66,8 @@ add_custom_command(
         -isystem ${CMAKE_SOURCE_DIR}/libc/include
         -c ${CMAKE_CURRENT_SOURCE_DIR}/libcxx-extras.cpp
         -o ${_libcxx_extras_obj}
+        -MD -MF ${_libcxx_extras_obj}.d
+    DEPFILE ${_libcxx_extras_obj}.d
     DEPENDS libcxx-extras.cpp
     COMMENT "manifold-link: compiling libcxx-extras.cpp"
     VERBATIM
@@ -85,6 +82,8 @@ add_custom_command(
         -isystem ${CMAKE_SOURCE_DIR}/libc/include
         -c ${CMAKE_CURRENT_SOURCE_DIR}/probe.c
         -o ${_probe_obj}
+        -MD -MF ${_probe_obj}.d
+    DEPFILE ${_probe_obj}.d
     DEPENDS probe.c
     COMMENT "manifold-link: compiling probe.c"
     VERBATIM

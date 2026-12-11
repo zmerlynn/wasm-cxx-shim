@@ -49,6 +49,16 @@ the pin manifold3d-sys builds.
 - gtest adapter: `EXPECT_STREQ`, for manifold v4.0.0's
   `manifoldc_test.cpp`. Two null pointers compare equal, as in
   GoogleTest.
+- `gtest_adapter_check`: each gtest adapter macro gets a `PassAdapter`
+  test that must pass and a `FailAdapter` test that must fail, checked
+  by name with `run.mjs --expect-fail-suite=FailAdapter`. manifold's
+  own tests only showed that passing assertions pass. Runs with the
+  shim's own tests, no manifold needed.
+- `harness_zero_tests_fails`: `run.mjs` must reject a wasm that links
+  the harness but registers no tests.
+- `negative_link_compile_failure_fails`: `expect-link-failure.sh` must
+  fail, and say so, when its source does not compile.
+- `libm-check`: `expm1` cases, and tanh's branch below `0x1p-1022`.
 - `wasm_cxx_shim_add_manifold()` documents `FETCHCONTENT_SOURCE_DIR_MANIFOLD`
   for building a local manifold tree. FetchContent already honored it.
 
@@ -72,8 +82,32 @@ the pin manifold3d-sys builds.
   time. A missing one used to drop the tests that need it, so ctest
   could pass with every zero-import check gone.
 
+- `run.mjs` passes only if at least one test ran, its per-test parse
+  agrees with the summary and with `wcs_run_tests()`, and every test
+  passed. It used to pass any wasm whose `wcs_run_tests()` returned 0,
+  including one with no registered tests.
+- `WASM_CXX_SHIM_LIBCXX_HEADERS` reaches every test compile. The
+  top-level CMakeLists looks the headers up once. Only the smoke test
+  honored the variable before, so setting it built manifold against a
+  different libc++.
+- Test objects compiled with `add_custom_command` write depfiles, so
+  editing a header rebuilds them.
+- The `wasm32` test preset fails when it finds no tests.
+
+### Removed
+
+- The size budgets on the smoke, libm-check and harness self-test
+  wasms. They measure test programs, nothing a consumer ships, and
+  libm-check sat at 98% of its budget. The manifold-link probe and
+  manifold-tests budgets stay.
+- `harness_self_test_imports_check`, which checked the same libc and
+  harness archives as `libm_check_imports_check`.
+
 ### Fixed
 
+- `expect-link-failure.sh` exited 0 when its source failed to compile,
+  so a typo or header drift passed `negative_link_unimplemented`
+  without the link ever running.
 - The toolchain file's missing-`wasm-ld` message expanded an unset
   variable and suggested `brew install lld@`.
 - `scripts/fetch-libm-sources.sh` finds the shim root from its own

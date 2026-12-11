@@ -21,10 +21,9 @@
 # is just an entry in `_manifold_test_files` below; the harness scales
 # with N tests at no additional infrastructure cost.
 
-# Reuse the libcxx headers detection from the smoke test setup.
-get_filename_component(_clang_dir "${CMAKE_CXX_COMPILER}" DIRECTORY)
-get_filename_component(_llvm_root "${_clang_dir}" DIRECTORY)
-set(_libcxx_headers "${_llvm_root}/include/c++/v1")
+# libc++ headers: WASM_CXX_SHIM_LIBCXX_HEADERS, set by the top-level
+# CMakeLists.
+set(_libcxx_headers "${WASM_CXX_SHIM_LIBCXX_HEADERS}")
 
 # manifold's test sources live in the FetchContent'd manifold-src tree;
 # manifold-link's CMakeLists ensures FetchContent_MakeAvailable(manifold)
@@ -106,6 +105,8 @@ foreach(_src IN LISTS _manifold_test_files)
             ${_common_compile_flags}
             -c ${_src}
             -o ${_obj}
+            -MD -MF ${_obj}.d
+        DEPFILE ${_obj}.d
         DEPENDS ${_src}
                 wasm-cxx-shim-test-harness
         COMMENT "manifold-tests: compiling ${_src_basename}.cpp"
