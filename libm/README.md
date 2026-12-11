@@ -44,13 +44,12 @@ By demand:
   `atan2`). A consumer that wants them can define them on top of
   `manifold::math`, as the test slice does, or add them back from
   musl.
-- What a manifold 3.x `MANIFOLD_GIT_TAG` override needs. Measured at
-  v3.5.0 (Release, LLVM 20): `libmanifold.a` and `libmanifoldc.a` leave
+- What manifold 3.x needs, which the shim no longer supports (use
+  shim v0.8.0 or older). Measured at v3.5.0 (Release, LLVM 20):
+  `libmanifold.a` and `libmanifoldc.a` leave
   `fmax fmin ilogb ldexp pow remquo round` undefined, and the Clipper2
   that v3.5.0 fetches leaves `acos atan2 cos pow round sin` undefined.
-  This libm lacks `ilogb`, `pow`, `sin`, `cos` and `atan2`, so a 3.x
-  override needs those from elsewhere. Other 3.x tags were not
-  measured.
+  This libm lacks `ilogb`, `pow`, `sin`, `cos` and `atan2`.
 - `sqrt`, `fabs`, `ceil`, `floor`, `trunc`, `copysign` as library
   symbols. With clang's defaults for wasm32 (math-errno off, builtins
   on), calls to them compile to single wasm instructions, at -O0 too.

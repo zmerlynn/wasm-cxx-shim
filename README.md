@@ -84,15 +84,13 @@ wasm_cxx_shim_add_manifold()  # uses the tested-pin defaults
 
 target_link_libraries(my-wasm PRIVATE
     wasm-cxx-shim::libc wasm-cxx-shim::libm wasm-cxx-shim::libcxx
-    manifoldc manifold   # plus Clipper2, and the libm functions in
-                         # libm/README.md, if you pin a manifold 3.x tag
+    manifoldc manifold
     my-libcxx-extras)  # consumer-provided; see test/manifold-link/
 ```
 
 The helper does FetchContent for manifold, sets
 `MANIFOLD_NO_IOSTREAM=ON` so manifold propagates
-`MANIFOLD_NO_FILESYSTEM` (and `CLIPPER2_NO_IOSTREAM` on 3.x pins, where
-manifold still declares Clipper2), and flips manifold's CMake options to disable the
+`MANIFOLD_NO_FILESYSTEM`, and flips manifold's CMake options to disable the
 bits the shim doesn't support (Python/JS bindings, threading,
 googletest pulls, etc.). No carry-patches are needed at the default
 pin. The tested-pin combination for each shim release is documented
@@ -102,6 +100,11 @@ custom patch sets are supported via the helper's named arguments — see
 for the full API. To build a local manifold tree instead of fetching
 one, set `FETCHCONTENT_SOURCE_DIR_MANIFOLD` to it. The helper then
 neither downloads a tag nor applies patches.
+
+The helper supports manifold from the default pin on (it is also
+tested at `v4.0.0`). manifold 3.x pins need shim v0.8.0 or older:
+their library and the Clipper2 they fetch call libm functions this
+shim no longer ships.
 
 The shim's [`test/manifold-link/`](test/manifold-link/) is a worked
 example that consumes this helper.

@@ -121,8 +121,9 @@ The tests call libm functions manifold's library code does not. `pow`
 and `tanh` come from [`test/test-libm/`](../test-libm/), which is not
 shipped. `sin`, `cos`, `tan`, `asin` and `atan2` come from
 `libm_from_manifold_math.cpp`, which defines them on top of
-`manifold::math`, so the test files compile unchanged. The test slice
-has not been tried at a 3.x pin.
+`manifold::math`, so the test files compile unchanged. manifold 3.x
+pins are not supported (their library and Clipper2 need more libm):
+use shim v0.8.0 or older for them.
 
 ## Test-only stand-in headers
 
@@ -145,9 +146,9 @@ libc++:
 This directory's tests build with `MANIFOLD_NO_IOSTREAM=ON` (set by
 the helper, native upstream option as of manifold#1690). That
 transitively strips iostream/filesystem-using bits from manifold's
-library code and its `test/test_main.cpp` fixture helpers (and, on
-3.x pins, the bundled Clipper2 headers). No carry-patches needed at v0.4.0+;
-documented further in `test/manifold-link/README.md`.
+library code and its `test/test_main.cpp` fixture helpers. No
+carry-patches needed at v0.4.0+. Documented further in
+`test/manifold-link/README.md`.
 
 ## Build & run
 

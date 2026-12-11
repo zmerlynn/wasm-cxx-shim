@@ -37,14 +37,14 @@
 # with the right manifold CMake options applied (MANIFOLD_TEST=OFF,
 # MANIFOLD_PAR=OFF, MANIFOLD_NO_IOSTREAM=ON, etc.) and ambient
 # `add_compile_options` set (-fno-exceptions / -fno-rtti / -nostdlib /
-# -nostdinc++). The default pin (manifold master, pre-4.0) has no
-# Clipper2: manifold replaced it with its own 2D boolean engine. With a
-# 3.x MANIFOLD_GIT_TAG override, manifold's nested FetchContent still
-# creates a `Clipper2` target, which the consumer links as well (this
-# helper does not pre-declare it). Such a pin also needs libm functions
-# the shim's libm leaves out: at v3.5.0, manifold and Clipper2 call
-# ilogb, pow, sin, cos and atan2. Provide them from elsewhere (see
-# libm/README.md).
+# -nostdinc++).
+#
+# Supported pins: the default (manifold master 2cac6b03) and v4.0.0,
+# and later ones as the shim catches up. manifold 3.x is not supported:
+# its library and the Clipper2 it fetches call libm functions this
+# shim no longer ships (at v3.5.0: ilogb, pow, sin, cos and atan2), and
+# the helper no longer sets Clipper2's options. Build a 3.x pin with
+# shim v0.8.0 or older.
 #
 # The consumer is responsible for:
 #   * the `-isystem` chain (libc++ headers, the `__config_site`
@@ -61,9 +61,8 @@
 #
 # Manifold's `MANIFOLD_NO_IOSTREAM` option (added upstream in #1690)
 # does the work: defining it ON propagates `MANIFOLD_NO_IOSTREAM` /
-# `MANIFOLD_NO_FILESYSTEM` (and, for 3.x pins, `CLIPPER2_NO_IOSTREAM`)
-# as PUBLIC compile defs. The shim just sets the option ON. No
-# carry-patches are shipped for default-pin builds.
+# `MANIFOLD_NO_FILESYSTEM` as PUBLIC compile defs. The shim just sets
+# the option ON. No carry-patches are shipped for default-pin builds.
 
 include_guard(GLOBAL)
 
@@ -96,9 +95,6 @@ function(wasm_cxx_shim_add_manifold)
 
     include(FetchContent)
 
-    # For 3.x pins, manifold owns its Clipper2 declaration
-    # (manifoldDeps.cmake) and propagates CLIPPER2_NO_IOSTREAM=ON to it
-    # when MANIFOLD_NO_IOSTREAM is on. We don't pre-declare Clipper2.
     set(_manifold_decl_args
         GIT_REPOSITORY https://github.com/elalish/manifold.git
         GIT_TAG        ${_WCSAM_MANIFOLD_GIT_TAG}
@@ -112,24 +108,16 @@ function(wasm_cxx_shim_add_manifold)
     endif()
     FetchContent_Declare(manifold ${_manifold_decl_args})
 
-    # Manifold CMake options (the CLIPPER2_* ones only matter for 3.x
-    # pins and are inert otherwise). Set BEFORE
-    # FetchContent_MakeAvailable. MANIFOLD_NO_IOSTREAM=ON is the
-    # load-bearing one — manifold's option chain (added by the
-    # carry-patch) propagates it to MANIFOLD_NO_FILESYSTEM and
-    # CLIPPER2_NO_IOSTREAM as PUBLIC compile defs.
+    # Manifold CMake options, set BEFORE FetchContent_MakeAvailable.
+    # MANIFOLD_NO_IOSTREAM=ON is the load-bearing one: manifold turns it
+    # into PUBLIC MANIFOLD_NO_IOSTREAM / MANIFOLD_NO_FILESYSTEM defines.
     set(MANIFOLD_NO_IOSTREAM ON  CACHE BOOL "" FORCE)
     set(MANIFOLD_TEST        OFF CACHE BOOL "" FORCE)
     set(MANIFOLD_CBIND       ON  CACHE BOOL "" FORCE)
     set(MANIFOLD_PYBIND      OFF CACHE BOOL "" FORCE)
     set(MANIFOLD_JSBIND      OFF CACHE BOOL "" FORCE)
     set(MANIFOLD_PAR         OFF CACHE BOOL "" FORCE)
-    set(MANIFOLD_EXCEPTIONS  OFF CACHE BOOL "" FORCE)
     set(MANIFOLD_DEBUG       OFF CACHE BOOL "" FORCE)
-    set(MANIFOLD_EXPORT      OFF CACHE BOOL "" FORCE)
-    set(CLIPPER2_TESTS       OFF CACHE BOOL "" FORCE)
-    set(CLIPPER2_UTILS       OFF CACHE BOOL "" FORCE)
-    set(CLIPPER2_EXAMPLES    OFF CACHE BOOL "" FORCE)
 
     # No shared libraries on wasm32-unknown-unknown. manifold defaults
     # BUILD_SHARED_LIBS to ON, and CMake warns about every SHARED library.
@@ -142,18 +130,16 @@ function(wasm_cxx_shim_add_manifold)
     # here only affects manifold, since this is function scope.
     set(CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES "")
 
-    # Compile flags applied to manifold (and Clipper2 on 3.x pins) via
-    # the ambient add_compile_options. They are set on the calling
-    # directory, so they also apply to targets the caller adds after
-    # this call. manifold sets MANIFOLD_PAR=-1 and the
-    # NO_IOSTREAM/NO_FILESYSTEM macros as PUBLIC compile definitions
-    # itself.
+    # Compile flags applied to manifold via the ambient
+    # add_compile_options. They are set on the calling directory, so
+    # they also apply to targets the caller adds after this call.
+    # manifold sets MANIFOLD_PAR=-1 and the NO_IOSTREAM/NO_FILESYSTEM
+    # macros as PUBLIC compile definitions itself.
     add_compile_options(
         -fno-exceptions
         -fno-rtti
         -nostdlib
         -nostdinc++
-        -DCLIPPER2_MAX_DECIMAL_PRECISION=8
     )
 
     FetchContent_MakeAvailable(manifold)

@@ -9,9 +9,6 @@ suite runs in [`test/manifold-tests/`](../manifold-tests/).
 
 - manifold's full C-API library (`manifoldc`) compiled for
   `wasm32-unknown-unknown`.
-- On manifold 3.x pins only, Clipper2 (its 2D Boolean dependency then)
-  ditto. The default pin, manifold master, replaced Clipper2 with its
-  own 2D boolean engine.
 - A tiny `probe.c` calling manifold's C API:
   `manifold_cube` → `manifold_translate` → `manifold_boolean(ADD)`
   → `manifold_num_tri`.
@@ -35,9 +32,8 @@ repo would defeat the "minimal shim" framing.
 
 The shim's `wasm_cxx_shim_add_manifold()` helper bundles a known-good
 manifold pin (see `cmake/WasmCxxShimManifold.cmake`'s default
-`MANIFOLD_GIT_TAG`). On 3.x pins, Clipper2's pin is owned by
-manifold's own `cmake/manifoldDeps.cmake`; the shim does not
-pre-declare it.
+`MANIFOLD_GIT_TAG`). manifold 3.x pins, which still fetch Clipper2,
+need shim v0.8.0 or older.
 
 Each shim release verifies a specific manifold pin in CI; see
 `CHANGELOG.md`'s "Tested upstream combinations" table for the
@@ -49,8 +45,7 @@ None at v0.4.0+. Manifold's `MANIFOLD_NO_IOSTREAM` build option is
 now upstream
 ([elalish/manifold#1690](https://github.com/elalish/manifold/pull/1690),
 merged 2026-05-04). The helper sets the option ON; manifold owns the
-rest. (On 3.x pins that includes the bundled Clipper2 carry-patch that
-mirrors [AngusJohnson/Clipper2#1094](https://github.com/AngusJohnson/Clipper2/pull/1094).)
+rest.
 
 Callers can still pass `EXTRA_MANIFOLD_PATCHES` to apply their own
 patches against the pinned manifold checkout if needed.
@@ -103,9 +98,8 @@ What it took to get green:
    `<cstddef>` -> `<stddef.h>` resolution.
 3. **`MANIFOLD_NO_IOSTREAM=ON`** — manifold's native build option
    (added in elalish/manifold#1690, merged 2026-05-04) propagates
-   through to `MANIFOLD_NO_FILESYSTEM` and `CLIPPER2_NO_IOSTREAM`,
-   stripping stream- and filesystem-using bits from the public API
-   + tests.
+   through to `MANIFOLD_NO_FILESYSTEM`, stripping stream- and
+   filesystem-using bits from the public API + tests.
 4. **Stub `include/mutex`** — no-op `std::mutex`/`recursive_mutex`/
    `scoped_lock`, because libc++ gates these behind
    `_LIBCPP_HAS_THREADS`. `lock_guard`, `unique_lock` and the lock tags
@@ -125,20 +119,11 @@ What it took to get green:
    Compiled by this test (and linked by `test/manifold-tests`) and by
    the -O0 smoke test, NOT part of the main libcxx component (which stays insulated from `<memory>` /
    `<new>` includes for libc++ version-drift safety).
-6. **Clipper2 utilities/tests/examples disabled** (3.x pins) via
-   `CLIPPER2_TESTS=OFF`, `CLIPPER2_UTILS=OFF`, `CLIPPER2_EXAMPLES=OFF`
-   — defaults are ON and pull in `<sys/types.h>`, googletest, etc.
-   we don't ship.
 
 ## Upstream PR status
 
 [elalish/manifold#1690](https://github.com/elalish/manifold/pull/1690)
-landed 2026-05-04 — the carry-patch dropped at v0.4.0. A bundled
-Clipper2 tracking patch for
-[AngusJohnson/Clipper2#1094](https://github.com/AngusJohnson/Clipper2/pull/1094)
-travels with the manifold pin (manifold owns it via its
-`manifoldDeps.cmake` carry-patch). Drops once Clipper2 takes #1094
-and manifold's pin moves past it.
+landed 2026-05-04 — the carry-patch dropped at v0.4.0.
 
 ## Opt-in build
 

@@ -38,6 +38,11 @@ version where the macro guard appears natively.
 
 ## Unreleased
 
+**Breaking.** The shim now ships only what manifold at the default pin
+and `v4.0.0` needs. A consumer that relied on the removed libm
+functions, libc declarations or C++ runtime stubs (see Removed) has to
+bring its own, and manifold 3.x pins need shim v0.8.0 or older.
+
 The default pin stays `2cac6b03`, which CI builds and tests. The full
 suite with manifold on was also run locally, not in CI, at `v4.0.0`,
 the pin manifold3d-sys builds.
@@ -122,6 +127,14 @@ the pin manifold3d-sys builds.
 
 ### Removed
 
+- **manifold 3.x support.** `wasm_cxx_shim_add_manifold()` no longer
+  sets Clipper2's options, `MANIFOLD_EXCEPTIONS`, `MANIFOLD_EXPORT` or
+  `-DCLIPPER2_MAX_DECIMAL_PRECISION=8`, and the test links no longer
+  pick up a `Clipper2` target. None of these exist at the default pin
+  or `v4.0.0`. A 3.x pin would not link against the trimmed libm
+  anyway: measured at v3.5.0, manifold and the Clipper2 it fetches
+  need `ilogb`, `pow`, `sin`, `cos` and `atan2`. Use shim v0.8.0 or
+  older for 3.x.
 - The size budgets on the smoke, libm-check and harness self-test
   wasms. They measure test programs, nothing a consumer ships, and
   libm-check sat at 98% of its budget. The manifold-link probe and
@@ -150,10 +163,7 @@ the pin manifold3d-sys builds.
   `fma`, `ilogb`, and `sqrt`, `fabs`, `ceil`, `floor`, `trunc`,
   `copysign` as library symbols** (clang compiles calls to the last
   six to wasm instructions). A consumer calling the others needs them
-  from elsewhere. A manifold 3.x `MANIFOLD_GIT_TAG` override does too:
-  measured at v3.5.0, manifold and the Clipper2 it fetches need
-  `ilogb`, `pow`, `sin`, `cos` and `atan2` on top of what this libm
-  ships. `acos` leaves once the default pin includes
+  from elsewhere. `acos` leaves once the default pin includes
   elalish/manifold#2241 and manifold3d-sys's pin moves past it.
 - `libc` headers trimmed to what this libc implements and what
   manifold, its C bindings, its tests and libc++'s headers need to

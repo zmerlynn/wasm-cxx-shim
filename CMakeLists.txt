@@ -44,7 +44,7 @@ option(WASM_CXX_SHIM_BUILD_LIBC   "Build the libc component"   ON)
 option(WASM_CXX_SHIM_BUILD_LIBM   "Build the libm component"   ON)
 option(WASM_CXX_SHIM_BUILD_LIBCXX "Build the libcxx component" ON)
 option(WASM_CXX_SHIM_BUILD_TESTS  "Build the smoke tests"      OFF)
-# Heavy / opt-in: clones manifold + Clipper2 + dependencies (multi-MB,
+# Heavy / opt-in: clones manifold and its dependencies (multi-MB,
 # minutes to build). See test/manifold-link/README.md.
 option(WASM_CXX_SHIM_BUILD_MANIFOLD_LINK
        "Build the upstream-manifold link test (Phase 7 precursor)" OFF)

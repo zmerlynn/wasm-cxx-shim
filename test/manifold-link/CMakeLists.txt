@@ -100,16 +100,13 @@ add_custom_command(
         ${_libcxx_extras_obj}
         $<TARGET_FILE:manifoldc>
         $<TARGET_FILE:manifold>
-        # Clipper2 only exists for manifold 3.x pins (an older MANIFOLD_GIT_TAG
-        # override). Manifold master replaced it with its own boolean2 engine.
-        $<$<TARGET_EXISTS:Clipper2>:$<TARGET_FILE:Clipper2>>
         $<TARGET_FILE:wasm-cxx-shim-libcxx>
         $<TARGET_FILE:wasm-cxx-shim-libc>
         $<TARGET_FILE:wasm-cxx-shim-libm>
         -o ${_probe_wasm}
     DEPENDS ${_probe_obj}
             ${_libcxx_extras_obj}
-            manifoldc manifold $<$<TARGET_EXISTS:Clipper2>:Clipper2>
+            manifoldc manifold
             wasm-cxx-shim-libc wasm-cxx-shim-libm wasm-cxx-shim-libcxx
     COMMENT "manifold-link: linking probe.wasm"
     VERBATIM

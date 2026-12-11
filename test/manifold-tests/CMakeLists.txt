@@ -6,7 +6,7 @@
 # and the helpers like ExpectMeshes /
 # RelatedGL / CheckGL that consumer test files call). Both are
 # compiled against our gtest-shim adapter, linked against manifold
-# (+ Clipper2 on 3.x pins) + the shim, and run via Node. ASSERTs and EXPECTs in the
+# + the shim, and run via Node. ASSERTs and EXPECTs in the
 # test source produce log lines via the harness's log buffer; the
 # runner reports counts; exit status reflects pass/fail.
 #
@@ -63,7 +63,6 @@ set(_manifold_test_files
 # libm_from_manifold_math.cpp defines the C trig functions the tests
 # call (sin, cos, ...) on top of manifold::math, since the shim's libm
 # leaves them out. manifold::math has them at 2cac6b03 and v4.0.0.
-# Not tried at a 3.x pin.
 set(_shim_test_files ${CMAKE_CURRENT_SOURCE_DIR}/libm_from_manifold_math.cpp)
 
 # Each test source compiles with:
@@ -80,7 +79,6 @@ set(_common_compile_flags
     -DMANIFOLD_NO_IOSTREAM=1
     -DMANIFOLD_NO_FILESYSTEM=1       # disables main()+filesystem fixture I/O in test_main.cpp
     -DMANIFOLD_PAR=-1                # serial backend; src/utils.h requires this
-    -DCLIPPER2_MAX_DECIMAL_PRECISION=8  # match manifold's compile flag for clipper2 (3.x pins)
     -isystem ${CMAKE_SOURCE_DIR}/test/smoke/include            # __config_site (shared with smoke + manifold-link)
     # Cross-test-dir reuse: pulls the <mutex> stub out of
     # test/manifold-link/include/ rather than duplicating it here. NOT a
@@ -142,9 +140,6 @@ add_custom_command(
         $<TARGET_FILE:wasm-cxx-shim-test-harness>
         $<TARGET_FILE:manifoldc>
         $<TARGET_FILE:manifold>
-        # Clipper2 only exists for manifold 3.x pins (an older MANIFOLD_GIT_TAG
-        # override). Manifold master replaced it with its own boolean2 engine.
-        $<$<TARGET_EXISTS:Clipper2>:$<TARGET_FILE:Clipper2>>
         $<TARGET_FILE:wasm-cxx-shim-libcxx>
         $<TARGET_FILE:wasm-cxx-shim-libc>
         $<TARGET_FILE:wasm-cxx-shim-test-libm>
@@ -153,7 +148,7 @@ add_custom_command(
     DEPENDS ${_test_objs}
             ${_libcxx_extras_obj_for_tests}
             wasm-cxx-shim-test-harness
-            manifoldc manifold $<$<TARGET_EXISTS:Clipper2>:Clipper2>
+            manifoldc manifold
             wasm-cxx-shim-libc wasm-cxx-shim-libm wasm-cxx-shim-libcxx
             wasm-cxx-shim-test-libm
     COMMENT "manifold-tests: linking manifold-tests.wasm"
