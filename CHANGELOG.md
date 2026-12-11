@@ -95,6 +95,9 @@ the pin manifold3d-sys builds.
 
 ### Changed
 
+- The manifold-link and manifold-tests size budgets are not registered
+  in Debug builds. They are set from a MinSizeRel build, which an
+  unoptimized manifold far exceeds.
 - `wasm_cxx_shim_add_manifold()` clears
   `CMAKE_CXX_IMPLICIT_INCLUDE_DIRECTORIES` in its own scope. With
   `CMAKE_EXPORT_COMPILE_COMMANDS` on, manifold copies that list into

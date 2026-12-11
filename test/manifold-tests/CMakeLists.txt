@@ -176,11 +176,15 @@ add_test(NAME manifold_tests_imports_check
 # file of similar shape will need this raised, with a why-line. Bigger jumps (e.g.,
 # adding manifold_test.cpp once <set>/<thread> deps are sorted)
 # bump this with a why-line.
-add_test(NAME manifold_tests_size_budget
-    COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-size.sh
-        ${_tests_wasm}
-        1782579
-)
+# Skipped in Debug builds: the budget is set from a MinSizeRel build,
+# and unoptimized manifold is several times larger.
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    add_test(NAME manifold_tests_size_budget
+        COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-size.sh
+            ${_tests_wasm}
+            1782579
+    )
+endif()
 
 # Test runner: `node tools/wasm-test-harness/run.mjs <wasm>`.
 add_test(NAME manifold_tests_run

@@ -125,11 +125,15 @@ add_test(NAME manifold_link_imports_check
 # Size budget. Current: ~412 KB at the 2cac6b03 master pin; budget 450 KB to absorb minor growth
 # (manifold's library code is the dominant contributor; a meaningful
 # library bump may legitimately push past this).
-add_test(NAME manifold_link_size_budget
-    COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-size.sh
-        ${_probe_wasm}
-        460800
-)
+# Skipped in Debug builds: the budget is set from a MinSizeRel build,
+# and unoptimized manifold is several times larger.
+if(NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    add_test(NAME manifold_link_size_budget
+        COMMAND bash ${CMAKE_SOURCE_DIR}/test/smoke/check-size.sh
+            ${_probe_wasm}
+            460800
+    )
+endif()
 
 add_test(NAME manifold_link_run
     COMMAND ${NODE_EXECUTABLE}
