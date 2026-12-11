@@ -23,7 +23,7 @@ cannot do what their names say here:
 | `test/boolean_complex_test.cpp` | Complex Boolean fixtures (gear permutations, sphere/cube unions, ...) |
 | `test/cross_section_test.cpp`   | 2D ops via manifold's boolean2 engine (offset, hull, fill rules, decompose) |
 | `test/manifoldc_test.cpp`       | C-ABI bindings (CSG ops, transforms, level set) |
-| `test/sdf_test.cpp`             | Signed distance fields → marching cubes; libm-heavy |
+| `test/sdf_test.cpp`             | Signed distance fields -> marching cubes |
 | `test/smooth_test.cpp`          | Surface smoothing (Csaszar, mirrored, gyroid, ...) |
 
 ## What this exercises
@@ -114,6 +114,15 @@ Things that may need extending when you do:
   `<set>`/`<thread>` includes. It now includes `<thread>` directly and
   has not been tried with the current stubs (see the skip list in
   `CMakeLists.txt`).
+
+## libm for the tests
+
+The tests call libm functions manifold's library code does not. `pow`
+and `tanh` come from [`test/test-libm/`](../test-libm/), which is not
+shipped. `sin`, `cos`, `tan`, `asin` and `atan2` come from
+`libm_from_manifold_math.cpp`, which defines them on top of
+`manifold::math`, so the test files compile unchanged. The test slice
+has not been tried at a 3.x pin.
 
 ## Test-only stand-in headers
 

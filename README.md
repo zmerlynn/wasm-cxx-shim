@@ -54,7 +54,7 @@ appears.
 | Subdirectory | Provides | Replaces / equivalent |
 |--------------|----------|------------------------|
 | [`libc/`](libc/) | malloc/free, memcpy/memmove/memset | musl libc subset, `walloc` for the allocator side |
-| [`libm/`](libm/) | sin, cos, pow, hypot, fma, etc. | musl libm, Rust's `libm` crate |
+| [`libm/`](libm/) | the libm functions manifold calls: fmax, fmin, fmod, frexp, ldexp, nextafter, remquo, round, scalbn, acos | musl libm, Rust's `libm` crate |
 | [`libcxx/`](libcxx/) | `__cxa_*`, `operator new`/`delete`, `__libcpp_verbose_abort`, `__next_prime` | LLVM's libc++ + libc++abi subset |
 
 Each subdirectory has its own `CMakeLists.txt` and is independently
@@ -84,7 +84,8 @@ wasm_cxx_shim_add_manifold()  # uses the tested-pin defaults
 
 target_link_libraries(my-wasm PRIVATE
     wasm-cxx-shim::libc wasm-cxx-shim::libm wasm-cxx-shim::libcxx
-    manifoldc manifold   # plus Clipper2 if you pin a manifold 3.x tag
+    manifoldc manifold   # plus Clipper2, and the libm functions in
+                         # libm/README.md, if you pin a manifold 3.x tag
     my-libcxx-extras)  # consumer-provided; see test/manifold-link/
 ```
 

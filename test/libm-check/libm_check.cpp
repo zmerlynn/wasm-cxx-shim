@@ -1,14 +1,15 @@
 // test/libm-check/libm_check.cpp
 //
-// Correctness probes for the libm functions the shim ships. Not a
-// full IEEE-precision conformance test — this is "sin(0)=0,
-// sqrt(2)≈1.4142..." sanity. Catches regressions where a libm
+// Correctness probes for the libm functions the shim ships, and for
+// pow, tanh and expm1, which only the tests use (test/test-libm/). Not a
+// full IEEE-precision conformance test: this is "pow(2,10)=1024,
+// tanh(1) is about 0.7616" sanity. Catches regressions where a libm
 // vendor bump or a compile-flag change alters a function's behavior.
 //
-// Tolerances are fixed-eps (1e-12 for tight cases, 1e-10 where PI is
-// involved and inexact representation costs a few digits). We
-// deliberately don't use 4-ULP comparison here — the goal is "the
-// function works", not "bit-exact across LLVM versions".
+// Tolerances are fixed-eps (1e-12, or 1e-15 where the expected value
+// is written out to full precision). We deliberately don't use 4-ULP
+// comparison here - the goal is "the function works", not "bit-exact
+// across LLVM versions".
 //
 // Compiled as C++ so WCS_TEST's static-initializer registration
 // works (file-scope constant-init requirement of pure C). Includes
@@ -18,155 +19,89 @@
 #include <wcs-test.h>
 
 namespace {
-constexpr double PI  = 3.14159265358979323846;
-constexpr double E   = 2.71828182845904523536;
 constexpr double EPS = 1e-12;
+constexpr double PI = 3.14159265358979323846;
 }  // namespace
 
-WCS_TEST(LibM, sqrt) {
-    WCS_CHECK_NEAR(sqrt(0.0), 0.0, EPS);
-    WCS_CHECK_NEAR(sqrt(1.0), 1.0, EPS);
-    WCS_CHECK_NEAR(sqrt(4.0), 2.0, EPS);
-    WCS_CHECK_NEAR(sqrt(2.0), 1.4142135623730951, EPS);
-    WCS_CHECK_NEAR(sqrt(1e6), 1000.0, EPS);
-}
-
-WCS_TEST(LibM, fabs) {
-    WCS_CHECK_NEAR(fabs(0.0),  0.0, EPS);
-    WCS_CHECK_NEAR(fabs(-1.5), 1.5, EPS);
-    WCS_CHECK_NEAR(fabs(2.7),  2.7, EPS);
-}
-
-WCS_TEST(LibM, sin) {
-    WCS_CHECK_NEAR(sin(0.0),    0.0, EPS);
-    WCS_CHECK_NEAR(sin(PI / 2), 1.0, EPS);
-    WCS_CHECK_NEAR(sin(PI),     0.0, 1e-10);   // PI is inexact
-    WCS_CHECK_NEAR(sin(-PI / 2), -1.0, EPS);
-}
-
-WCS_TEST(LibM, cos) {
-    WCS_CHECK_NEAR(cos(0.0),    1.0, EPS);
-    WCS_CHECK_NEAR(cos(PI / 2), 0.0, 1e-10);
-    WCS_CHECK_NEAR(cos(PI),    -1.0, EPS);
-}
-
-WCS_TEST(LibM, tan) {
-    WCS_CHECK_NEAR(tan(0.0),    0.0, EPS);
-    WCS_CHECK_NEAR(tan(PI / 4), 1.0, 1e-10);
-}
-
-WCS_TEST(LibM, asin) {
-    WCS_CHECK_NEAR(asin(0.0),  0.0,    EPS);
-    WCS_CHECK_NEAR(asin(1.0),  PI / 2, EPS);
-    WCS_CHECK_NEAR(asin(-1.0), -PI / 2, EPS);
-}
-
-WCS_TEST(LibM, acos) {
-    WCS_CHECK_NEAR(acos(1.0),  0.0,    EPS);
-    WCS_CHECK_NEAR(acos(0.0),  PI / 2, EPS);
-    WCS_CHECK_NEAR(acos(-1.0), PI,     EPS);
-}
-
-WCS_TEST(LibM, atan) {
-    WCS_CHECK_NEAR(atan(0.0), 0.0,    EPS);
-    WCS_CHECK_NEAR(atan(1.0), PI / 4, EPS);
-}
-
-WCS_TEST(LibM, atan2) {
-    WCS_CHECK_NEAR(atan2( 0.0, 1.0), 0.0,    EPS);
-    WCS_CHECK_NEAR(atan2( 1.0, 0.0), PI / 2, EPS);
-    WCS_CHECK_NEAR(atan2( 1.0, 1.0), PI / 4, EPS);
-    WCS_CHECK_NEAR(atan2(-1.0, 1.0), -PI / 4, EPS);
-}
-
-WCS_TEST(LibM, exp) {
-    WCS_CHECK_NEAR(exp(0.0), 1.0,   EPS);
-    WCS_CHECK_NEAR(exp(1.0), E,     1e-10);
-    WCS_CHECK_NEAR(exp(2.0), E * E, 1e-10);
-}
-
-WCS_TEST(LibM, log) {
-    WCS_CHECK_NEAR(log(1.0), 0.0, EPS);
-    WCS_CHECK_NEAR(log(E),   1.0, 1e-10);
-}
-
-WCS_TEST(LibM, log10) {
-    WCS_CHECK_NEAR(log10(1.0),     0.0, EPS);
-    WCS_CHECK_NEAR(log10(10.0),    1.0, EPS);
-    WCS_CHECK_NEAR(log10(100.0),   2.0, EPS);
-    WCS_CHECK_NEAR(log10(1000.0),  3.0, EPS);
-}
-
-WCS_TEST(LibM, log2) {
-    WCS_CHECK_NEAR(log2(1.0),     0.0,  EPS);
-    WCS_CHECK_NEAR(log2(2.0),     1.0,  EPS);
-    WCS_CHECK_NEAR(log2(1024.0), 10.0,  EPS);
-}
-
-WCS_TEST(LibM, pow) {
-    WCS_CHECK_NEAR(pow(2.0,  0.0),    1.0, EPS);
-    WCS_CHECK_NEAR(pow(2.0, 10.0), 1024.0, EPS);
-    WCS_CHECK_NEAR(pow(3.0,  2.0),    9.0, EPS);
-    WCS_CHECK_NEAR(pow(2.0, -1.0),    0.5, EPS);
-}
-
-WCS_TEST(LibM, hypot) {
-    WCS_CHECK_NEAR(hypot(3.0, 4.0),                5.0, EPS);
-    WCS_CHECK_NEAR(hypot(0.0, 0.0),                0.0, EPS);
-    WCS_CHECK_NEAR(hypot(1.0, 1.0), 1.4142135623730951, EPS);
-}
-
-WCS_TEST(LibM, fma) {
-    WCS_CHECK_NEAR(fma(2.0, 3.0, 4.0), 10.0, EPS);
-    // Genuine fused-rounding case: 1e16 * 1.0 = 1e16 (exact), but
-    // adding 1.0 in double precision normally rounds it away (1e16
-    // and 1.0 differ by more than the mantissa width). fma rounds
-    // ONCE on the (exact) full-width product+addend, preserving the
-    // +1.0. A non-fused implementation returns 1e16 (wrong by 1).
-    WCS_CHECK_NEAR(fma(1e16, 1.0, 1.0), 1e16 + 1.0, EPS);
-}
-
-WCS_TEST(LibM, fmax_fmin) {
-    WCS_CHECK_NEAR(fmax( 1.0,  2.0),  2.0, EPS);
-    WCS_CHECK_NEAR(fmax(-1.0, -2.0), -1.0, EPS);
-    WCS_CHECK_NEAR(fmin( 1.0,  2.0),  1.0, EPS);
-    WCS_CHECK_NEAR(fmin(-1.0, -2.0), -2.0, EPS);
-}
-
-WCS_TEST(LibM, ceil_floor) {
-    WCS_CHECK_NEAR(ceil( 2.5),  3.0, EPS);
-    WCS_CHECK_NEAR(ceil(-2.5), -2.0, EPS);
-    WCS_CHECK_NEAR(floor( 2.5),  2.0, EPS);
-    WCS_CHECK_NEAR(floor(-2.5), -3.0, EPS);
-}
-
-WCS_TEST(LibM, trunc_round) {
-    WCS_CHECK_NEAR(trunc( 2.7),  2.0, EPS);
-    WCS_CHECK_NEAR(trunc(-2.7), -2.0, EPS);
-    // round() is half-away-from-zero per C99.
-    WCS_CHECK_NEAR(round( 2.5),  3.0, EPS);
-    WCS_CHECK_NEAR(round(-2.5), -3.0, EPS);
-    WCS_CHECK_NEAR(round( 2.4),  2.0, EPS);
-}
-
-WCS_TEST(LibM, copysign) {
-    WCS_CHECK_NEAR(copysign( 3.0, -1.0), -3.0, EPS);
-    WCS_CHECK_NEAR(copysign(-3.0,  1.0),  3.0, EPS);
-}
-
-WCS_TEST(LibM, ldexp_scalbn) {
-    WCS_CHECK_NEAR(ldexp(1.0,  10), 1024.0, EPS);
-    WCS_CHECK_NEAR(ldexp(1.0, -10), 1.0 / 1024.0, EPS);
-    WCS_CHECK_NEAR(scalbn(1.0, -1), 0.5, EPS);
-    WCS_CHECK_NEAR(scalbn(3.0,  4), 48.0, EPS);
-}
-
-// fmod, frexp and nextafter go through volatile function pointers: with constant
-// arguments clang otherwise folds the calls away, and the test would pass
-// without ever linking the archive's implementation.
+// Every function is called through a volatile function pointer. With
+// constant arguments clang otherwise folds the calls away, and the test
+// would pass without ever linking the archive's implementation.
+static double (*volatile acos_fn)(double) = acos;
+static double (*volatile pow_fn)(double, double) = pow;
+static double (*volatile fmax_fn)(double, double) = fmax;
+static double (*volatile fmin_fn)(double, double) = fmin;
+static double (*volatile round_fn)(double) = round;
+static double (*volatile ldexp_fn)(double, int) = ldexp;
+static double (*volatile scalbn_fn)(double, int) = scalbn;
 static double (*volatile fmod_fn)(double, double) = fmod;
 static double (*volatile frexp_fn)(double, int*) = frexp;
 static double (*volatile nextafter_fn)(double, double) = nextafter;
+static double (*volatile tanh_fn)(double) = tanh;
+static double (*volatile expm1_fn)(double) = expm1;
+static double (*volatile remquo_fn)(double, double, int*) = remquo;
+
+// acos is the one inexact function the shipped libm carries, for
+// manifold's CrossSection::Offset at the tested pins. The cases reach
+// each of musl's branches: |x| < 0.5 (and the tiny-|x| shortcut),
+// x < -0.5, x > 0.5, the endpoints and |x| > 1.
+WCS_TEST(LibM, acos) {
+    WCS_CHECK_NEAR(acos_fn(1.0), 0.0, EPS);
+    WCS_CHECK_NEAR(acos_fn(-1.0), PI, EPS);
+    WCS_CHECK_NEAR(acos_fn(0.0), PI / 2, EPS);
+    WCS_CHECK_NEAR(acos_fn(1e-20), 1.5707963267948966, 1e-15);
+    WCS_CHECK_NEAR(acos_fn(0.25), 1.318116071652818, 1e-15);
+    WCS_CHECK_NEAR(acos_fn(0.5), 1.0471975511965979, 1e-15);
+    WCS_CHECK_NEAR(acos_fn(-0.5), 2.0943951023931957, 1e-15);
+    WCS_CHECK_NEAR(acos_fn(0.9), 0.45102681179626236, 1e-15);
+    WCS_CHECK_NEAR(acos_fn(-0.9), 2.6905658417935308, 1e-15);
+    WCS_CHECK(isnan(acos_fn(1.5)));
+    WCS_CHECK(isnan(acos_fn(NAN)));
+}
+
+WCS_TEST(LibM, pow) {
+    WCS_CHECK_NEAR(pow_fn(2.0, 0.0), 1.0, EPS);
+    WCS_CHECK_NEAR(pow_fn(2.0, 10.0), 1024.0, EPS);
+    WCS_CHECK_NEAR(pow_fn(3.0, 2.0), 9.0, EPS);
+    WCS_CHECK_NEAR(pow_fn(2.0, -1.0), 0.5, EPS);
+    // manifold's tests call pow with fractional exponents.
+    WCS_CHECK_NEAR(pow_fn(4.0, 1.5), 8.0, EPS);
+    WCS_CHECK_NEAR(pow_fn(8.0, 1.0 / 3.0), 2.0, EPS);
+}
+
+WCS_TEST(LibM, fmax_fmin) {
+    WCS_CHECK_NEAR(fmax_fn(1.0, 2.0), 2.0, EPS);
+    WCS_CHECK_NEAR(fmax_fn(-1.0, -2.0), -1.0, EPS);
+    WCS_CHECK_NEAR(fmin_fn(1.0, 2.0), 1.0, EPS);
+    WCS_CHECK_NEAR(fmin_fn(-1.0, -2.0), -2.0, EPS);
+    // A NaN argument is ignored, unlike wasm's f64.max and f64.min.
+    WCS_CHECK_EQ(fmax_fn(NAN, 1.0), 1.0);
+    WCS_CHECK_EQ(fmin_fn(1.0, NAN), 1.0);
+    // musl orders -0 below +0, as C's Annex F recommends.
+    WCS_CHECK(!signbit(fmax_fn(-0.0, 0.0)));
+    WCS_CHECK(signbit(fmin_fn(-0.0, 0.0)));
+}
+
+WCS_TEST(LibM, round) {
+    // round() is half-away-from-zero per C99.
+    WCS_CHECK_EQ(round_fn(2.5), 3.0);
+    WCS_CHECK_EQ(round_fn(-2.5), -3.0);
+    WCS_CHECK_EQ(round_fn(2.4), 2.0);
+    WCS_CHECK_EQ(round_fn(0x1p52 + 1), 0x1p52 + 1);
+    double negzero = round_fn(-0.4);
+    WCS_CHECK(negzero == 0.0 && signbit(negzero));
+}
+
+WCS_TEST(LibM, ldexp_scalbn) {
+    WCS_CHECK_NEAR(ldexp_fn(1.0, 10), 1024.0, EPS);
+    WCS_CHECK_NEAR(ldexp_fn(1.0, -10), 1.0 / 1024.0, EPS);
+    WCS_CHECK_NEAR(scalbn_fn(1.0, -1), 0.5, EPS);
+    WCS_CHECK_NEAR(scalbn_fn(3.0, 4), 48.0, EPS);
+    // Exponents past the normal range on either side.
+    WCS_CHECK_EQ(scalbn_fn(1.0, -1074), 4.9406564584124654e-324);
+    WCS_CHECK_EQ(scalbn_fn(0x1p-1000, 2000), 0x1p1000);
+    WCS_CHECK_EQ(ldexp_fn(0x1p1000, -2000), 0x1p-1000);
+    WCS_CHECK(isinf(ldexp_fn(1.0, 1024)));
+}
 
 WCS_TEST(LibM, fmod) {
     WCS_CHECK_NEAR(fmod_fn(7.5, 2.0), 1.5, EPS);
@@ -215,10 +150,7 @@ WCS_TEST(LibM, nextafter) {
 // tanh calls expm1 for |x| from 0x1p-1022 up to 20 and returns x itself
 // below that. The cases cover each expm1 branch, the cutoff above 20, the
 // subnormal branch, the sign handling and NaN. expm1 is checked directly
-// too, since it is a public symbol of its own. Through volatile pointers
-// for the reason given above.
-static double (*volatile tanh_fn)(double) = tanh;
-static double (*volatile expm1_fn)(double) = expm1;
+// too, since it is a public symbol of its own.
 
 WCS_TEST(LibM, tanh) {
     WCS_CHECK_EQ(tanh_fn(0.0), 0.0);
@@ -243,13 +175,6 @@ WCS_TEST(LibM, expm1) {
     WCS_CHECK(isnan(expm1_fn(NAN)));
 }
 
-WCS_TEST(LibM, ilogb) {
-    WCS_CHECK_EQ(ilogb(1.0),     0);
-    WCS_CHECK_EQ(ilogb(2.0),     1);
-    WCS_CHECK_EQ(ilogb(1024.0), 10);
-    WCS_CHECK_EQ(ilogb(0.5),    -1);
-}
-
 WCS_TEST(LibM, remquo) {
     // C11 §7.12.10.3: *quo's magnitude need only match the integral
     // quotient modulo 2^n where n is implementation-defined ≥ 3.
@@ -257,12 +182,18 @@ WCS_TEST(LibM, remquo) {
     // musl returns the full quotient (3, 4) and so passes today,
     // but a future libm swap that returns a folded value still works.
     int quo = -999;
-    double rem = remquo(10.0, 3.0, &quo);
+    double rem = remquo_fn(10.0, 3.0, &quo);
     WCS_CHECK_NEAR(rem, 1.0, EPS);
     WCS_CHECK_EQ(quo & 0x7, 3);
 
-    rem = remquo(7.0, 2.0, &quo);
+    rem = remquo_fn(7.0, 2.0, &quo);
     // 7 = 2*3 + 1, but remquo rounds-to-nearest: 7 = 2*4 - 1, so rem=-1, quo=4.
     WCS_CHECK_NEAR(rem, -1.0, EPS);
     WCS_CHECK_EQ(quo & 0x7, 4);
+
+    // quo takes the sign of x / y.
+    rem = remquo_fn(-10.0, 3.0, &quo);
+    WCS_CHECK_NEAR(rem, -1.0, EPS);
+    WCS_CHECK(quo < 0);
+    WCS_CHECK_EQ(-quo & 0x7, 3);
 }

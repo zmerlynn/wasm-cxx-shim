@@ -37,14 +37,15 @@ before making meaningful changes.
 ├── libm/                    math (component 2)
 │   ├── include/             vendored <math.h> chain (musl-derived)
 │   └── src/
-│       ├── musl/            47 .c + 5 .h from musl, via wasi-libc tree
+│       ├── musl/            10 .c from musl, via wasi-libc tree
 │       └── internal/        libm.h + arch headers + endian shim
 ├── libcxx/                  C++ ABI/runtime stubs (component 3)
 │   └── src/                 4 hand-written .cpp files (~150 lines total)
 ├── test/
 │   ├── smoke/               vector + unordered_map + virtual dtor smoke test
 │   ├── consumer/            external find_package consumer test
-│   ├── libm-check/          libm correctness probes
+│   ├── libm-check/          libm correctness probes + shipped-symbol list
+│   ├── test-libm/           pow, tanh, expm1 for the tests only (not shipped)
 │   ├── malloc-check/        malloc with foreign memory.grow in between
 │   ├── negative-link/       out-of-scope libc calls must fail to link
 │   ├── manifold-link/       manifold C API probe (opt-in)
@@ -171,9 +172,10 @@ Rules:
    makes future re-vendoring painful.
 5. **Take wasi-libc's musl tree for libm, not upstream musl directly.**
    wasi-libc's `libc-top-half/musl/src/math/` is
-   musl-with-wasm-tweaks-already-applied. Of our 47 closure files,
-   only `__rem_pio2.c` differs from upstream musl. The other 46 are
-   byte-identical. Inheriting wasi-libc's tree means we inherit their
+   musl-with-wasm-tweaks-already-applied. The only file where they
+   differed, `__rem_pio2.c`, left with the trig functions, so the 10
+   shipped and 9 test-only `.c` files are byte-identical to upstream
+   musl too. Inheriting wasi-libc's tree means we inherit their
    ongoing maintenance.
 6. **For libc public headers** (`stdio.h`, `stdlib.h`, etc.), upstream
    musl is the canonical source — wasi-libc's version pulls in

@@ -44,8 +44,14 @@ the pin manifold3d-sys builds.
 
 ### Added
 
-- `libm`: `tanh`, with the `expm1` it calls, vendored from the same
-  wasi-libc commit as the rest, for manifold v4.0.0's `sdf_test.cpp`.
+- `test/test-libm/`: `pow`, `tanh` and the `expm1` it calls, with
+  their helpers, from the same wasi-libc commit as `libm/`, for
+  manifold's tests (`tanh` for v4.0.0's `sdf_test.cpp`). Not shipped
+  or installed. `test/manifold-tests/libm_from_manifold_math.cpp`
+  defines the tests' `sin`, `cos`, `tan`, `asin` and `atan2` on top of
+  `manifold::math`.
+- `libm_shipped_symbols`: checks by name that the shipped libm defines
+  exactly its 10 functions.
 - gtest adapter: `EXPECT_STREQ`, for manifold v4.0.0's
   `manifoldc_test.cpp`. Two null pointers compare equal, as in
   GoogleTest.
@@ -73,7 +79,12 @@ the pin manifold3d-sys builds.
   `std::bind`.
 - `negative_link_compile_failure_fails`: `expect-link-failure.sh` must
   fail, and say so, when its source does not compile.
-- `libm-check`: `expm1` cases, and tanh's branch below `0x1p-1022`.
+- `libm-check`: `expm1` cases, tanh's branch below `0x1p-1022`, each
+  of `acos`'s branches, `pow` with fractional exponents, and the edge
+  cases a libm could get wrong in `fmax`/`fmin` (NaN, signed zero),
+  `remquo` (the quotient's sign) and `scalbn`/`ldexp` (subnormal and
+  overflowing exponents). Every call goes through a volatile function
+  pointer, so none folds to a constant.
 - `wasm_cxx_shim_add_manifold()` documents `FETCHCONTENT_SOURCE_DIR_MANIFOLD`
   for building a local manifold tree. FetchContent already honored it.
 
@@ -131,6 +142,19 @@ the pin manifold3d-sys builds.
   links, since nothing uses `bad_weak_ptr` and wasm-ld drops its
   destructor with the now-undefined `std::exception::~exception()`
   reference. Drop them when re-syncing the copy.
+- `libm` ships only the functions manifold's library code calls at
+  the default pin and v4.0.0: `fmax`, `fmin`, `fmod`, `frexp`,
+  `ldexp`, `nextafter`, `remquo`, `round`, `scalbn` and `acos` (10
+  `.c` files, down from 45). **Gone: `sin`, `cos`, `tan`, `asin`,
+  `atan`, `atan2`, `pow`, `exp`, `log`, `log2`, `log10`, `hypot`,
+  `fma`, `ilogb`, and `sqrt`, `fabs`, `ceil`, `floor`, `trunc`,
+  `copysign` as library symbols** (clang compiles calls to the last
+  six to wasm instructions). A consumer calling the others needs them
+  from elsewhere. A manifold 3.x `MANIFOLD_GIT_TAG` override does too:
+  measured at v3.5.0, manifold and the Clipper2 it fetches need
+  `ilogb`, `pow`, `sin`, `cos` and `atan2` on top of what this libm
+  ships. `acos` leaves once the default pin includes
+  elalish/manifold#2241 and manifold3d-sys's pin moves past it.
 - `libc` headers trimmed to what this libc implements and what
   manifold, its C bindings, its tests and libc++'s headers need to
   compile. `stdlib.h` keeps the allocator, `abort`, `abs` and

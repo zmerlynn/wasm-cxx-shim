@@ -6,18 +6,33 @@ Provides the libm symbols required by C/C++ consumers on
 
 ## Symbols provided
 
-The 15 named functions (originally from pca006132's manifold-on-wasm
-experiment, see [`docs/context.md`](../docs/context.md)):
+manifold's library code calls only libm functions whose results are
+exact, so every correct libm returns the same value for the arguments
+manifold passes, with one exception:
 
-- **trig**: `acos`, `asin`, `atan2`, `cos`, `sin`
-- **power**: `pow`
-- **numeric**: `fma`, `fmax`, `fmin`, `hypot`
-- **log family**: `ilogb`, `log10`, `log2`
-- **specialized**: `remquo`, `round`
+- `fmax`, `fmin`, `fmod`, `frexp`, `ldexp`, `nextafter`, `remquo`,
+  `round`, `scalbn`: exact. C fixes only the sign and low 3 bits of
+  `remquo`'s quotient, which is all manifold reads, and lets `fmin`
+  and `fmax` return either zero for `-0` and `+0`.
+- `acos`: inexact. manifold's `CrossSection::Offset` calls `std::acos`
+  for round joins at the default pin (`2cac6b03`) and at `v4.0.0`.
+  elalish/manifold#2241 moves that call to `manifold::math::acos`.
+  `acos` leaves this library once the default pin includes that
+  change and manifold3d-sys's pin moves past it too.
 
-Plus workhorses needed transitively or commonly:
-- `atan`, `ceil`, `copysign`, `exp`, `expm1`, `fabs`, `floor`, `fmod`, `frexp`,
-  `ldexp`, `log`, `nextafter`, `scalbn`, `sqrt`, `tan`, `tanh`, `trunc`
+manifold otherwise brings its own `sin`, `cos`, `tan`, `asin`, `acos`,
+`atan` and `atan2` in `include/manifold/math.h` (ported from musl) so
+its results are the same on every platform, and `sqrt` is correctly
+rounded by IEEE 754 and compiles to the `f64.sqrt` instruction.
+
+Those 10 are all this library defines (`libm_shipped_symbols` in
+`test/libm-check/` checks the list by name). manifold's tests also
+call `pow` (`manifoldc_test.cpp`) and, from v4.0.0, `tanh`
+(`sdf_test.cpp`). [`test/test-libm/`](../test/test-libm/) builds
+those, and `expm1` and the helpers they need, from the same musl
+snapshot for the test binaries only. The tests' `sin`, `cos`, `tan`,
+`asin` and `atan2` are defined on top of `manifold::math`
+(`test/manifold-tests/libm_from_manifold_math.cpp`).
 
 All double-precision. Single-precision (`*f`) variants are added on
 demand.
@@ -25,12 +40,32 @@ demand.
 ## Symbols NOT provided
 
 By demand:
+- Trig other than `acos` (`sin`, `cos`, `tan`, `asin`, `atan`,
+  `atan2`). A consumer that wants them can define them on top of
+  `manifold::math`, as the test slice does, or add them back from
+  musl.
+- What a manifold 3.x `MANIFOLD_GIT_TAG` override needs. Measured at
+  v3.5.0 (Release, LLVM 20): `libmanifold.a` and `libmanifoldc.a` leave
+  `fmax fmin ilogb ldexp pow remquo round` undefined, and the Clipper2
+  that v3.5.0 fetches leaves `acos atan2 cos pow round sin` undefined.
+  This libm lacks `ilogb`, `pow`, `sin`, `cos` and `atan2`, so a 3.x
+  override needs those from elsewhere. Other 3.x tags were not
+  measured.
+- `sqrt`, `fabs`, `ceil`, `floor`, `trunc`, `copysign` as library
+  symbols. With clang's defaults for wasm32 (math-errno off, builtins
+  on), calls to them compile to single wasm instructions, at -O0 too.
+  A build with `-fno-builtin` needs them from elsewhere, and one with
+  `-fmath-errno` needs `sqrt`.
 - Single-precision (`sinf`, `cosf`, `powf`, etc.) — most wasm consumers
   use double internally; add when a consumer reports needing them.
 - `<complex.h>` - out of scope.
-- Long-double variants (`*l`) — wasm32 has no `long double` distinct
-  from `double`.
-- Other hyperbolic functions, error functions, gamma - add by demand.
+- Long-double variants (`*l`). On wasm32 `long double` is 128-bit
+  binary128, which needs soft-float support.
+- `pow`, `exp`, `log` and the rest of the exp and log families, the
+  hyperbolic functions, `fma`, `hypot`, `ilogb`, error functions,
+  gamma - add by demand. (`test/test-libm/` has `pow`, `tanh` and
+  `expm1` for the tests, not for consumers.) Rust code linked into the
+  same wasm gets these from `compiler_builtins`.
 
 Permanently out:
 - `errno`-setting on math errors. We compile `-fno-math-errno`
@@ -61,14 +96,16 @@ All math sources vendored from
 [WebAssembly/wasi-libc](https://github.com/WebAssembly/wasi-libc), tree
 `libc-top-half/musl/`, at commit
 [`4ec32c50`](https://github.com/WebAssembly/wasi-libc/tree/4ec32c50873163d0d8f863393bc0a1d3a4475c24/libc-top-half/musl)
-(all 47 `.c` files are byte-identical to it, re-checked 2026-12-10 when
-`tanh.c` and `expm1.c` were added). wasi-libc's musl tree is musl-with-wasm-tweaks
-already applied — most importantly, alternate-rounding paths gated out
-of `__rem_pio2.c`. Of our 47 closure `.c` files, only `__rem_pio2.c`
-diverges from upstream musl. The other 46 are byte-identical.
+(all `.c` files here and in `test/test-libm/musl/` are byte-identical
+to it, re-checked 2026-12-10 when `tanh.c` and `expm1.c` were added).
+wasi-libc's musl tree is musl with wasm tweaks applied. The only `.c`
+file where they differed, `__rem_pio2.c`, went with the trig
+functions, so the ones left are byte-identical to upstream musl too.
 
 Vendored layout:
-- `src/musl/` - 47 `.c` files + 5 `*_data.h` data tables
+- `src/musl/` - 10 `.c` files
+- `../test/test-libm/musl/` - the 9 `.c` files and 2 `*_data.h` data
+  tables behind `pow`, `tanh` and `expm1`, for the tests only
 - `src/internal/libm.h`, `src/internal/atomic.h` — from
   `musl/src/internal/`
 - `src/internal/atomic_arch.h`, `src/internal/fp_arch.h` — from
@@ -89,10 +126,11 @@ Hand-written:
   on purpose (libm is independently buildable; can't pull from libc).
 
 Licensing: musl ships as MIT under a project-wide LICENSE file
-(reproduced as `LICENSES/LICENSE-musl` in this repo). Many files under
-`src/musl/` additionally carry per-file copyright headers from
-FreeBSD, Sun Microsystems, or Arm Limited — those headers are
-preserved verbatim within each `.c` file.
+(reproduced as `LICENSES/LICENSE-musl` in this repo). `acos.c` also
+carries a FreeBSD/Sun Microsystems notice, and the test-only files
+`expm1.c` (FreeBSD/Sun), `pow.c` and the exp and pow data tables (Arm
+Limited) in `test/test-libm/musl/` carry their own. Those headers are
+preserved verbatim.
 
 `scripts/fetch-libm-sources.sh` defaults to that commit. To re-vendor
 against a newer wasi-libc snapshot, update the pin in the script and
@@ -103,7 +141,7 @@ WASI_LIBC_REF=<sha-or-tag> ./scripts/fetch-libm-sources.sh
 
 ## Internal include structure
 
-The libm CMakeLists puts `src/internal/` and `src/musl/` on the
+The libm CMakeLists puts `src/internal/` on the
 **private** include path **before** the public `include/` path. This
 matters: `src/include/features.h` (the override) defines `hidden`,
 `weak`, `weak_alias` — without it, `libm.h` fails to compile because
@@ -130,8 +168,8 @@ this order. Don't reorder without understanding why.
 ## Replacing this component
 
 CMake target: `wasm-cxx-shim::libm`. Drop it
-(`-DWASM_CXX_SHIM_BUILD_LIBM=OFF`, or don't add the subdirectory) and
-provide your own libm. The libc and libcxx components are unaffected.
+(`-DWASM_CXX_SHIM_BUILD_LIBM=OFF` with tests off, don't add the
+subdirectory, or don't link its archive) and provide your own libm. The libc and libcxx components are unaffected.
 
 A future scenario: someone publishes a smaller or faster wasm-native
 libm. At that point this component becomes redundant. Or, if you have

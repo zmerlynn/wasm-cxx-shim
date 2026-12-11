@@ -41,7 +41,10 @@
 # Clipper2: manifold replaced it with its own 2D boolean engine. With a
 # 3.x MANIFOLD_GIT_TAG override, manifold's nested FetchContent still
 # creates a `Clipper2` target, which the consumer links as well (this
-# helper does not pre-declare it).
+# helper does not pre-declare it). Such a pin also needs libm functions
+# the shim's libm leaves out: at v3.5.0, manifold and Clipper2 call
+# ilogb, pow, sin, cos and atan2. Provide them from elsewhere (see
+# libm/README.md).
 #
 # The consumer is responsible for:
 #   * the `-isystem` chain (libc++ headers, the `__config_site`

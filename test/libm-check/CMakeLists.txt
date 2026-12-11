@@ -1,9 +1,11 @@
 # test/libm-check — correctness probes for libm functions.
 #
-# Asserts that each shipped libm function returns the right value
-# for representative inputs. Sanity, not IEEE-precision conformance:
-# tolerances are fixed-eps (1e-12 for tight cases, 1e-10 where PI
-# inexactness costs a few digits), not 4-ULP.
+# Asserts that each shipped libm function, and the test-only pow, tanh
+# and expm1 from test/test-libm/, returns the right value for
+# representative inputs. Sanity, not IEEE-precision conformance:
+# tolerances are fixed-eps (1e-12, or 1e-15 where the expected value
+# is written out to full precision, and 1e-24 for expm1 of a tiny x),
+# not 4-ULP.
 #
 # Catches:
 #   * regressions where a libm vendor bump changes a function's
@@ -45,11 +47,13 @@ add_custom_command(
         --export=wcs_log_size
         ${_libm_check_obj}
         $<TARGET_FILE:wasm-cxx-shim-test-harness>
+        $<TARGET_FILE:wasm-cxx-shim-test-libm>
         $<TARGET_FILE:wasm-cxx-shim-libm>
         $<TARGET_FILE:wasm-cxx-shim-libc>
         -o ${_libm_check_wasm}
     DEPENDS ${_libm_check_obj}
             wasm-cxx-shim-test-harness
+            wasm-cxx-shim-test-libm
             wasm-cxx-shim-libm
             wasm-cxx-shim-libc
     COMMENT "libm-check: linking libm-check.wasm"
@@ -68,4 +72,13 @@ add_test(NAME libm_check_run
     COMMAND ${NODE_EXECUTABLE}
         ${CMAKE_SOURCE_DIR}/tools/wasm-test-harness/run.mjs
         ${_libm_check_wasm}
+)
+
+# The shipped libm defines exactly the functions manifold's library code
+# calls. pow, tanh and expm1 come from test/test-libm/ for the tests.
+add_test(NAME libm_shipped_symbols
+    COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/check-shipped-symbols.sh
+        ${CMAKE_NM}
+        $<TARGET_FILE:wasm-cxx-shim-libm>
+        acos fmax fmin fmod frexp ldexp nextafter remquo round scalbn
 )
