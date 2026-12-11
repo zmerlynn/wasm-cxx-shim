@@ -131,6 +131,19 @@ the pin manifold3d-sys builds.
   links, since nothing uses `bad_weak_ptr` and wasm-ld drops its
   destructor with the now-undefined `std::exception::~exception()`
   reference. Drop them when re-syncing the copy.
+- `libc` headers trimmed to what this libc implements and what
+  manifold, its C bindings, its tests and libc++'s headers need to
+  compile. `stdlib.h` keeps the allocator, `abort`, `abs` and
+  `ldiv`/`lldiv` with their types. `stdio.h` keeps `FILE`, the three
+  streams, `EOF`, `fprintf`, `vfprintf`, `printf` and `remove`.
+  `time.h` keeps `time_t`. `bits/alltypes.h` (libc and libm copies)
+  keeps `size_t`, `FILE`, `__isoc_va_list`, `float_t`, `double_t` and
+  `mbstate_t`. **Code that called an unimplemented function the old
+  headers declared (`fopen`, `system`, ...) now fails to compile
+  rather than to link.**
+- `libc/include/alloca.h` and `libc/include/wchar.h`. Nothing includes
+  them: with wide characters off, libc++ gets `mbstate_t` from
+  `bits/alltypes.h`.
 - `test/smoke/include/__assertion_handler`. With hardening mode NONE no
   assertion reaches a handler, and libc++ ships its own header.
 - `test/manifold-link/include/memory` keeps only `atomic_load` and

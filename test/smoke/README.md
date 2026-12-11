@@ -39,7 +39,7 @@ Resulting wasm: **zero imports**, `run()` returns 114.
 
 Without configuration, libc++'s `<vector>` / `<unordered_map>` /
 `<cmath>` headers transitively pull in `<stdio.h>`, `<stdlib.h>`,
-`<wchar.h>`, `<time.h>`, `<bits/types/*.h>` — none of which
+`<time.h>`, `<bits/types/*.h>` - none of which
 `wasm32-unknown-unknown` clang ships out of the box, and most of which
 imply runtime symbols (`abort`, `clock_gettime`, etc.) we deliberately
 don't ship either.
@@ -47,9 +47,9 @@ don't ship either.
 This smoke makes the chain work via two mechanisms:
 
 1. **`libc/include/`** ships musl-style headers (`<stdio.h>`,
-   `<stdlib.h>`, `<wchar.h>`, `<time.h>`, etc.) that declare types
-   and functions but mostly DO NOT implement them. Calling
-   `fopen`/`time`/etc. produces a link-time error, which is correct —
+   `<stdlib.h>`, `<time.h>`, etc.) that declare the types and the
+   few functions libc++ needs, most of them not implemented. Calling
+   `fopen`/`time`/etc. fails to compile or link, which is correct -
    those operations are out of scope for the shim.
 
 2. **`test/smoke/include/__config_site`** is a libc++ override (loaded
