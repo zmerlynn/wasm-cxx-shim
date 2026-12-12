@@ -12,14 +12,22 @@ platforms (WASI imports, JS shims). This project provides the smaller,
 narrower thing you need to compile a self-contained C++ kernel and link
 it against `wasm-bindgen`-style wasm without dragging in either ecosystem.
 
+**Note:** manifold-csg no longer uses this shim. From `manifold3d-sys`
+4.0.1, it relies on Rust's `compiler_builtins`, which already exports
+`memcpy` and friends and most of libm on `wasm32-unknown-unknown`, and
+carries the small rest itself (see
+[manifold-csg#120](https://github.com/zmerlynn/manifold-csg/pull/120)).
+If you link C++ into a Rust program for this target, that approach may
+suit you too. The shim stays available, mainly for C and C++ users.
+
 **Status:** All three components implemented; CI green on
 {Ubuntu, macOS} × {LLVM 20, 21}; the headline `wasm32-unknown-unknown`
 property (zero unexpected imports) is asserted on every wasm we ship.
 End-to-end validation: a slice of manifold's GoogleTest test suite
 (boolean / SDF / cross-section) runs on the shim under Node. The
 shim ships a `wasm_cxx_shim_add_manifold()` CMake helper to
-streamline the integration; `manifold-csg` (Rust bindings) builds +
-runs on `wasm32-unknown-unknown` against the shim. See
+streamline the integration. `manifold-csg` (Rust bindings) used the
+shim through `manifold3d-sys` 4.0.0. See
 [`CHANGELOG.md`](CHANGELOG.md) and
 [releases](https://github.com/zmerlynn/wasm-cxx-shim/releases) for
 per-version detail.
